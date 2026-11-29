@@ -536,7 +536,7 @@ export default function TodayPage() {
             </div>
             <NowNextCard />
             {viewMode !== "timeline" && (
-              <div className="animate-enter">
+              <div className="animate-enter simple-clock">
                 {viewMode === "digital" ? <DigitalClock /> : <OClock />}
               </div>
             )}

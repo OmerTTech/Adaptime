@@ -1261,6 +1261,29 @@ header {
   padding-bottom: clamp(0.65rem, 2.2vw, 1.5rem);
 }
 
+/* Sade modda saat tek başına ana içerik: telefonda rakamlar ekranı
+   dolduracak kadar büyür (normal görünümdeki 17vw küçük kalıyordu). */
+@media (max-width: 640px) {
+  .simple-clock .digital-clock {
+    margin-block: clamp(0.5rem, 2vh, 1.25rem);
+    min-height: clamp(240px, 46svh, 460px);
+  }
+
+  .simple-clock .digital-digits {
+    font-size: clamp(4.5rem, 31vw, 9rem);
+  }
+
+  .simple-clock .digital-colon {
+    font-size: clamp(2.25rem, 13vw, 6rem);
+  }
+
+  .simple-clock .digital-seconds {
+    font-size: clamp(1rem, 4vw, 1.8rem);
+    margin-left: clamp(0.35rem, 1.8vw, 0.85rem);
+    padding-bottom: clamp(0.9rem, 4.5vw, 2.6rem);
+  }
+}
+
 @keyframes digital-colon {
   0%,
   49% {

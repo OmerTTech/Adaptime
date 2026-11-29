@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useAppSelector, useAppDispatch } from "@/store/hooks";
 import { removeTask } from "@/store/slices/routineSlice";
 import { openEditModal } from "@/store/slices/uiSlice";
-import { formatTime, formatDuration } from "@/utils";
+import { formatDuration } from "@/utils";
 import { isScheduled } from "@/types";
 import { Pencil, Trash2 } from "lucide-react";
 import ConfirmDeleteButton from "@/components/ui/ConfirmDeleteButton";
@@ -312,12 +312,28 @@ export default function OClock() {
           })}
         </svg>
 
-        <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-          <span className="clock-center-time text-3xl font-extrabold tabular-nums px-3 py-1 rounded-lg">
-            {formatTime(now.getTime())}
-          </span>
-        </div>
       </div>
+
+      {/* Saatin ortası artık boş: akrep/yelkovan rahatça görünür.
+         Sayısal saat kadranın altında sessiz bir satır olarak durur. */}
+      <p className="flex items-baseline gap-0.5 tabular-nums leading-none">
+        <span
+          className="text-base font-semibold tracking-tight"
+          style={{ color: "var(--text)" }}
+        >
+          {now.toLocaleTimeString("tr-TR", {
+            hour: "2-digit",
+            minute: "2-digit",
+            hour12: false,
+          })}
+        </span>
+        <span
+          className="text-[11px] font-medium"
+          style={{ color: "var(--text-muted)" }}
+        >
+          :{String(now.getSeconds()).padStart(2, "0")}
+        </span>
+      </p>
 
       {tasks.length > 0 && (
         <div className="flex flex-wrap justify-center gap-2 max-w-full">

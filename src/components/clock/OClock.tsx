@@ -168,24 +168,9 @@ export default function OClock() {
   const getTaskForAngle = (angle: number) =>
     taskRanges.find((t) => isInRange(angle, t.a1, t.a2));
 
-  // Kadranın alt yarısında etiket varsa SVG'nin alt boşluğu kapatılamaz
-  // (yazılar saatin altındaki satıra değer); yoksa saat satırı kadrana
-  // yapışacak kadar yaklaşır.
-  const lowerLabels = placed.some(
-    (t) =>
-      t.showLabel &&
-      t.status !== "skipped" &&
-      normDeg(t.midAngle) > 120 &&
-      normDeg(t.midAngle) < 240,
-  );
-
   return (
     <div className="flex flex-col items-center">
-      <div
-        className={`relative w-full max-w-[330px] select-none sm:max-w-[440px] ${
-          lowerLabels ? "-mb-2" : "-mb-12 sm:-mb-16"
-        }`}
-      >
+      <div className="relative w-full max-w-[330px] select-none sm:max-w-[440px] -mb-1 sm:-mb-2">
         <svg viewBox="-70 -70 560 560" className="w-full h-auto">
           <circle
             cx={CX}
@@ -329,9 +314,10 @@ export default function OClock() {
 
       </div>
 
-      {/* Sayısal saat kadranın hemen altında: SVG'nin alt boşluğu kadranın
-         kendi kutusundan negatif alt boşlukla geri alınıyor (yukarıdaki
-         `lowerLabels` kararı), aksi halde satır ~56-75px aşağıda kalıyordu. */}
+      {/* Sayısal saatin üstünde görev isimleri için yer var: etiketler
+         kadranın dışına, SVG'nin alt boşluğuna yazılıyor (iki görev aynı
+         ana denk gelirse ikinci halka). Bu yüzden satır kadrana
+         yapıştırılmıyor; alt boşluk yalnızca birkaç piksel geri alınıyor. */}
       <p className="flex items-baseline gap-1 tabular-nums leading-none">
         <span
           className="text-2xl sm:text-3xl font-semibold tracking-tight"

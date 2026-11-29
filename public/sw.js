@@ -1,5 +1,7 @@
 /* Adaptime service worker — kabuk önbelleği + arka plan bildirimleri. */
-const CACHE = "adaptime-shell-v4";
+// v5: kabuk önbelleği yenilensin (theme-color'ın sabit indigo kaldığı
+// manifest/index.html sürümü telefonda takılı kalmasın).
+const CACHE = "adaptime-shell-v5";
 // API yanıtları ayrı önbellekte: app shell güncellenirken silinmesin.
 const API_CACHE = "adaptime-api-v1";
 const SHELL = ["/", "/index.html", "/manifest.webmanifest", "/favicon.svg"];

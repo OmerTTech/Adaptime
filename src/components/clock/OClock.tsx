@@ -321,7 +321,7 @@ export default function OClock() {
       {/* Saat/dakika tam kadranın altında ortalı kalsın: saniye akışkan
          genişliği yüzünden satırı 10px sola kaydırıyordu. Saniye satırın
          dışında (absolute) duruyor, böylece ana rakamlar merkezde. */}
-      <p className="relative flex items-baseline justify-center tabular-nums leading-none">
+      <p className="flex items-baseline justify-center tabular-nums leading-none">
         <span
           className="text-2xl sm:text-3xl font-semibold tracking-tight"
           style={{ color: "var(--text)" }}
@@ -332,11 +332,14 @@ export default function OClock() {
             hour12: false,
           })}
         </span>
+        {/* Saniye sıfır genişlikli bir kutuda: satırın genişliğine girmiyor
+           (saat/dakika ortada kalıyor) ama taban çizgisi hizası otomatik
+           olsun diye akışta kalıyor. */}
         <span
-          className="absolute bottom-0 left-full ml-1.5 text-xs sm:text-sm font-medium leading-none"
+          className="inline-block w-0 whitespace-nowrap text-xs sm:text-sm font-medium leading-none"
           style={{ color: "var(--text-muted)" }}
         >
-          :{String(now.getSeconds()).padStart(2, "0")}
+          <span className="ml-1.5">:{String(now.getSeconds()).padStart(2, "0")}</span>
         </span>
       </p>
 

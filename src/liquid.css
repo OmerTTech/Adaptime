@@ -1207,6 +1207,23 @@ header {
   background-clip: content-box;
 }
 
+/* ---------- Analog kadranın ortasındaki saat ---------- */
+/* Gölge her iki temada da siyahtı: açık temada koyu rakamların altında
+   kirli bir leke gibi duruyordu. Artık temaya bağlı — koyu temada
+   yumuşak siyah hale, açık temada gölge yok; açık temada pill biraz
+   daha opak ki rakamlar kadran çizgilerinden ayrışsın. */
+.clock-center-time {
+  color: var(--text);
+  background: color-mix(in srgb, var(--background) 52%, transparent);
+  backdrop-filter: blur(4px);
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+
+html:not(.dark) .clock-center-time {
+  background: color-mix(in srgb, var(--background) 78%, transparent);
+  text-shadow: none;
+}
+
 /* ---------- Dijital saat ("Dijital" görünümü) ---------- */
 /* Kart yok, arka plan yok: rakamlar doğrudan sayfanın zemininde.
    Analog kadran gibi davranır: üstten/alttan boşluk bırakıp ekranın

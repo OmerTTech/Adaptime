@@ -313,16 +313,7 @@ export default function OClock() {
         </svg>
 
         <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-          <span
-            className="text-3xl font-extrabold tabular-nums px-3 py-1 rounded-lg"
-            style={{
-              color: "var(--text)",
-              backgroundColor:
-                "color-mix(in srgb, var(--background) 50%, transparent)",
-              backdropFilter: "blur(4px)",
-              textShadow: "0 2px 8px rgba(0,0,0,0.5)",
-            }}
-          >
+          <span className="clock-center-time text-3xl font-extrabold tabular-nums px-3 py-1 rounded-lg">
             {formatTime(now.getTime())}
           </span>
         </div>

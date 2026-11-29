@@ -398,39 +398,40 @@ body::after {
     animation-name: ambient-wander-mobile;
   }
 
-  .ambient-blob--a,
-  .ambient-blob--c {
-    width: 88vw;
-    height: 88vw;
-  }
-
-  .ambient-blob--b,
-  .ambient-blob--d {
-    width: 60vw;
-    height: 60vw;
-  }
-
+  /* Telefonda içerik neredeyse tam genişlikte cam panellerle kaplı; şekiller
+     küçük kalınca panellerin ardında kaybolup ekranda tek bir leke
+     bırakıyordu. Burada şekiller büyütülüp köşelere yayılır: yarı saydam
+     paneller renk alır, ekranın her bölgesinde bir ton görünür. Dikey
+     kaydırmalar da `vw` ile yapılır (adres çubuğu oynayınca yer değişmez). */
   .ambient-blob--a {
-    top: -16%;
-    left: -12%;
+    width: 115vw;
+    height: 115vw;
+    top: -40vw;
+    left: -38vw;
     animation-duration: 78s;
   }
 
   .ambient-blob--b {
-    top: 6%;
-    right: -14%;
+    width: 95vw;
+    height: 95vw;
+    top: 6vw;
+    right: -42vw;
     animation-duration: 96s;
   }
 
   .ambient-blob--c {
-    bottom: -18%;
-    left: 6%;
+    width: 125vw;
+    height: 125vw;
+    bottom: -52vw;
+    left: -26vw;
     animation-duration: 88s;
   }
 
   .ambient-blob--d {
-    bottom: 8%;
-    right: 6%;
+    width: 85vw;
+    height: 85vw;
+    bottom: 16vw;
+    right: -24vw;
     animation-duration: 72s;
   }
 }

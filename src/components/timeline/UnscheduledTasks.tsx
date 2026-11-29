@@ -14,7 +14,6 @@ import {
 } from "@/store/slices/routineSlice";
 import { openEditModal } from "@/store/slices/uiSlice";
 import { planAutoBlock } from "@/engine/autoBlock";
-import BulkTaskModal from "@/components/timeline/BulkTaskModal";
 import { playSound } from "@/services/sound";
 import { isScheduled, PRIORITY_ORDER } from "@/types";
 import {
@@ -22,6 +21,7 @@ import {
   CheckCircle,
   ChevronRight,
   Circle,
+  Clock,
   Copy,
   Crosshair,
   Pencil,
@@ -30,14 +30,47 @@ import {
   ListTodo,
   Unlink,
   Wand2,
+  X,
 } from "lucide-react";
 import ConfirmDeleteButton from "@/components/ui/ConfirmDeleteButton";
 
 // ADHD dostu varsayılan: bir seferde yalnızca 3 görev gösterilir.
 const VISIBLE_LIMIT = 3;
 
-export default function UnscheduledTasks() {
+export default function UnscheduledTasks({
+  onOpenBulk,
+  onAutoBlocked,
+}: {
+  onOpenBulk: () => void;
+  onAutoBlocked: (taskIds: string[]) => void;
+}) {
   const dispatch = useAppDispatch();
+
+  // "Kaç gündür devam ediyor" uyarısını kalıcı olarak sustur.
+  const [dismissedCarry, setDismissedCarry] = useState<string[]>(() => {
+    try {
+      const raw = localStorage.getItem("adaptime-carry-dismissed");
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? (parsed as string[]) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  const dismissCarry = (taskId: string) => {
+    setDismissedCarry((prev) => {
+      const next = [...prev, taskId];
+      try {
+        localStorage.setItem(
+          "adaptime-carry-dismissed",
+          JSON.stringify(next.slice(-200)),
+        );
+      } catch {
+        /* depolama kapalıysa yalnızca bu oturum için susar */
+      }
+      return next;
+    });
+  };
   const tasks = useAppSelector(
     (state) => state.routine.currentRoutine?.tasks ?? [],
   );
@@ -54,7 +87,6 @@ export default function UnscheduledTasks() {
   // Satır içi "+ Adım ekle".
   const [addingSubTaskId, setAddingSubTaskId] = useState<string | null>(null);
   const [newSubTitle, setNewSubTitle] = useState("");
-  const [bulkOpen, setBulkOpen] = useState(false);
   const [autoMessage, setAutoMessage] = useState<string | null>(null);
 
   // 3.1 — Saatsiz görevleri bugünün boş aralıklarına yerleştir.
@@ -62,6 +94,7 @@ export default function UnscheduledTasks() {
     const placements = planAutoBlock(tasks);
     if (placements.length === 0) {
       setAutoMessage("Bugün sığacak boşluk yok; saatsiz kalsın.");
+      setTimeout(() => setAutoMessage(null), 4000);
       return;
     }
     placements.forEach((p) =>
@@ -73,8 +106,9 @@ export default function UnscheduledTasks() {
         }),
       ),
     );
-    setAutoMessage(`${placements.length} görev bugünün boşluklarına yerleştirildi.`);
-    setTimeout(() => setAutoMessage(null), 4000);
+    // Geri alma çubuğu listeden bağımsız yaşasın diye üst bileşene bildirilir.
+    onAutoBlocked(placements.map((p) => p.taskId));
+    setAutoMessage(null);
   };
 
   const saveSubtaskTitle = () => {
@@ -132,10 +166,10 @@ export default function UnscheduledTasks() {
       : unscheduled;
 
   return (
-    <div className="p-4 rounded-xl border border-border bg-surface">
+    <div className="soft-card p-4">
       <div className="flex items-center gap-2 mb-2">
         <ListTodo size={14} className="text-text-muted" />
-        <h3 className="text-xs font-semibold text-text-muted uppercase tracking-wide">
+                <h3 className="text-[11px] font-semibold uppercase tracking-wide text-text-muted">
           Yapılacaklar
           {seriousMode &&
             ` (${unscheduled.filter((t) => t.status !== "completed").length})`}
@@ -149,9 +183,9 @@ export default function UnscheduledTasks() {
             <Wand2 size={10} /> Boşluklara yerleştir
           </button>
           <button
-            onClick={() => setBulkOpen(true)}
+            onClick={onOpenBulk}
             className="flex items-center gap-1 text-[10px] text-text-muted hover:text-primary transition-colors"
-            title="Birden çok görevi seç ve tek işlem uygula"
+            title="Görevleri seç ve hepsine aynı işlemi uygula"
           >
             <Layers size={10} /> Toplu
           </button>
@@ -161,7 +195,6 @@ export default function UnscheduledTasks() {
       {autoMessage && (
         <p className="text-[10px] text-primary mb-2 leading-snug">{autoMessage}</p>
       )}
-      {bulkOpen && <BulkTaskModal onClose={() => setBulkOpen(false)} />}
 
       {focused && (
         <div className="flex items-center gap-2 mb-2 px-2 py-1.5 rounded-lg bg-primary/10 border border-primary/30 text-[11px] text-primary">
@@ -471,40 +504,44 @@ export default function UnscheduledTasks() {
               </div>
 
               {/* 3+ gündür devreden görev: nazikçe küçült/böl/sil önerisi. */}
-              {(task.carryCount ?? 0) >= 3 && !completed && (
-                <div className="mx-1 mb-2 px-2.5 py-2 rounded-lg bg-warning/10 border border-warning/30">
-                  <p className="text-[11px] text-text leading-snug">
-                    Bu görev <strong>{task.carryCount} gündür</strong> devam
-                    ediyor.
-                  </p>
-                  <p className="text-[10px] text-text-muted leading-snug mt-0.5">
-                    Bugün bitirebileceğin kadar küçült, alt görevlere böl ya da
-                    artık gündemden çıkar.
-                  </p>
-                  <div className="flex items-center gap-1.5 mt-1.5">
+              {(task.carryCount ?? 0) >= 3 &&
+                !completed &&
+                !dismissedCarry.includes(task.id) && (
+                  <div className="mx-1 mb-1.5 flex items-center gap-1.5 rounded-lg px-2 py-1 text-[11.5px] text-text-muted">
+                    <Clock size={12} className="shrink-0 text-warning/80" />
+                    <p className="min-w-0 flex-1 truncate leading-snug">
+                      <span className="font-semibold text-text">
+                        {task.carryCount} gündür
+                      </span>{" "}
+                      devam ediyor
+                    </p>
                     <button
                       type="button"
                       onClick={() => dispatch(openEditModal(task.id))}
-                      className="px-2 py-1 rounded-lg bg-background border border-border text-[10px] text-text hover:border-primary/50 transition-colors"
+                      title="Görevi düzenleyip küçült"
+                      className="shrink-0 rounded-md px-1.5 py-0.5 text-[11px] font-medium text-text-muted transition-colors hover:bg-surface-hover hover:text-text"
                     >
                       Küçült
                     </button>
                     <button
                       type="button"
                       onClick={() => dispatch(openEditModal(task.id))}
-                      className="px-2 py-1 rounded-lg bg-background border border-border text-[10px] text-text hover:border-primary/50 transition-colors"
+                      title="Alt görevlere böl"
+                      className="shrink-0 rounded-md px-1.5 py-0.5 text-[11px] font-medium text-text-muted transition-colors hover:bg-surface-hover hover:text-text"
                     >
-                      Alt görevlere böl
+                      Böl
                     </button>
-                    <ConfirmDeleteButton
-                      onConfirm={() => dispatch(removeTask(task.id))}
-                      title="Bu görevi sil"
-                      className="px-1.5 py-1 rounded-lg bg-danger/10 text-danger hover:bg-danger/20 transition-colors"
-                      size={12}
-                    />
+                    <button
+                      type="button"
+                      onClick={() => dismissCarry(task.id)}
+                      title="Bu uyarıyı bir daha gösterme"
+                      aria-label="Bu uyarıyı bir daha gösterme"
+                      className="grid size-5 shrink-0 place-items-center rounded-md text-text-muted/50 transition-colors hover:bg-surface-hover hover:text-text"
+                    >
+                      <X size={12} />
+                    </button>
                   </div>
-                </div>
-              )}
+                )}
             </div>
           );
         })}

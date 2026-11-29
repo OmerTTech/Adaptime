@@ -14,6 +14,9 @@ import {
   Crosshair,
   Circle,
   Unlink,
+  Layers,
+  Wand2,
+  X,
 } from "lucide-react";
 import {
   addTask,
@@ -24,6 +27,7 @@ import {
   updateTask,
   duplicateTask,
   removeTask,
+  unscheduleTask,
   adjustTaskEnd,
   toggleSubtask,
   detachSubtask,
@@ -33,6 +37,7 @@ import { openPauseModal, openEditModal } from "@/store/slices/uiSlice";
 import { playSound } from "@/services/sound";
 import ConfirmDeleteButton from "@/components/ui/ConfirmDeleteButton";
 import UnscheduledTasks from "./UnscheduledTasks";
+import BulkTaskModal from "./BulkTaskModal";
 
 export default function TimelineView() {
   const tasks = useAppSelector(
@@ -53,6 +58,19 @@ export default function TimelineView() {
   // Satır içi "+ Adım ekle".
   const [addingSubTaskId, setAddingSubTaskId] = useState<string | null>(null);
   const [newSubTitle, setNewSubTitle] = useState("");
+  // Toplu düzenleme: günün tüm görevleri tek listede seçilir.
+  const [bulkOpen, setBulkOpen] = useState(false);
+  // "Boşluklara yerleştir" geri alınabilir: taşınan görevler burada tutulur.
+  const [autoUndo, setAutoUndo] = useState<string[] | null>(null);
+  const [autoNote, setAutoNote] = useState<string | null>(null);
+
+  const undoAutoBlock = () => {
+    if (!autoUndo) return;
+    autoUndo.forEach((id) => dispatch(unscheduleTask({ id })));
+    setAutoNote(`${autoUndo.length} görev geri alındı; yapılacaklara döndü.`);
+    setAutoUndo(null);
+    setTimeout(() => setAutoNote(null), 4000);
+  };
 
   const saveSubtaskTitle = () => {
     if (cancelSubEdit.current) {
@@ -135,9 +153,7 @@ export default function TimelineView() {
   };
 
   return (
-    <div className="w-full max-w-2xl mx-auto space-y-2">
-      {!focusedTask && hasUnscheduled && <UnscheduledTasks />}
-
+    <div className="w-full space-y-3">
       {focusedTask && (
         <div className="flex items-center justify-between gap-2 rounded-xl border border-primary/30 bg-primary/10 px-3 py-2">
           <p className="text-xs font-medium text-primary flex items-center gap-1.5 min-w-0">
@@ -153,12 +169,45 @@ export default function TimelineView() {
         </div>
       )}
 
+      {autoUndo && (
+        <div className="flex items-center gap-2 rounded-xl border border-primary/30 bg-primary/10 px-3 py-1.5 text-[11px] text-primary">
+          <Wand2 size={11} className="shrink-0" />
+          <span className="min-w-0 flex-1 leading-snug">
+            {autoUndo.length} görev boşluklara yerleştirildi.
+          </span>
+          <button
+            onClick={undoAutoBlock}
+            className="shrink-0 rounded-md border border-primary/40 px-2 py-0.5 font-medium hover:bg-primary/15 transition-colors"
+          >
+            Geri al
+          </button>
+          <button
+            onClick={() => setAutoUndo(null)}
+            aria-label="Kapat"
+            className="shrink-0 text-primary/70 hover:text-primary"
+          >
+            <X size={11} />
+          </button>
+        </div>
+      )}
+      {autoNote && (
+        <p className="text-[10px] text-primary leading-snug">{autoNote}</p>
+      )}
+
       {visibleTasks.length > 0 && (
-        <div className="pt-2 pb-1 flex items-center gap-2">
+        <div className="pt-3 pb-1 flex items-center gap-2">
           <Clock size={12} className="text-primary" />
-          <p className="text-xs text-text-muted font-medium">
-            Planlanan Görevler
+          <p className="text-xs font-medium uppercase tracking-wide text-text-muted">
+            Planlanan görevler
           </p>
+          <span className="flex-1 divider-soft" />
+          <button
+            onClick={() => setBulkOpen(true)}
+            className="flex items-center gap-1 text-[10px] text-text-muted hover:text-primary transition-colors shrink-0"
+            title="Görevleri seç ve hepsine aynı işlemi uygula"
+          >
+            <Layers size={10} /> Toplu
+          </button>
         </div>
       )}
 
@@ -191,7 +240,7 @@ export default function TimelineView() {
         return (
           <div
             key={task.id}
-            className="group flex flex-wrap items-center gap-x-4 gap-y-3 p-3 sm:p-4 rounded-xl bg-surface border border-border hover:border-border/80 transition-all"
+            className="soft-card lift group flex flex-wrap items-center gap-x-4 gap-y-3 p-3.5 sm:p-4"
           >
             <button
               onClick={() => handleCheckboxToggle(task)}
@@ -613,6 +662,16 @@ export default function TimelineView() {
           </div>
         );
       })}
+
+      {/* Planlanan görevler üstte; yapılacaklar (saatsiz) listenin altında. */}
+      {!focusedTask && hasUnscheduled && (
+        <UnscheduledTasks
+          onOpenBulk={() => setBulkOpen(true)}
+          onAutoBlocked={(ids) => setAutoUndo(ids)}
+        />
+      )}
+
+      {bulkOpen && <BulkTaskModal onClose={() => setBulkOpen(false)} />}
 
       {tasks.length === 0 && (
         <div className="text-center py-12 text-text-muted">

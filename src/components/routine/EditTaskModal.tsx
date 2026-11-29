@@ -238,14 +238,24 @@ export default function EditTaskModal() {
 
   return (
     <Dialog open onOpenChange={() => dispatch(closeEditModal())}>
-      <DialogContent className="bg-surface border-border sm:max-w-md max-h-[85vh] overflow-y-auto overflow-x-hidden">
+      <DialogContent className="bg-surface border-border sm:max-w-md max-h-[85vh] overflow-y-auto overflow-x-hidden pb-0">
         <DialogHeader>
           <DialogTitle className="text-text">
             {isScheduled(task) ? "Görevi Düzenle" : "Yapılacak — Görevi Düzenle"}
           </DialogTitle>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        {/* Esc vazgeçer; Ctrl/⌘ + Enter kaydeder (Kaydet düğmesiyle aynı). */}
+        <form
+          onSubmit={handleSubmit}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+              e.preventDefault();
+              e.currentTarget.requestSubmit();
+            }
+          }}
+          className="space-y-4"
+        >
           <div>
             <label className="text-xs text-text-muted mb-1 block">
               Görev Adı
@@ -685,7 +695,8 @@ export default function EditTaskModal() {
             </div>
           </div>
 
-          <div className="flex gap-2 pt-2">
+          {/* Form uzun: Kaydet her zaman görünsün diye çubuk alta yapışır. */}
+          <div className="sticky bottom-0 z-10 -mx-5 mt-2 flex gap-2 border-t border-border bg-surface/95 px-5 pb-4 pt-3 backdrop-blur">
             <Button
               type="button"
               variant="outline"
@@ -696,9 +707,13 @@ export default function EditTaskModal() {
             </Button>
             <Button
               type="submit"
+              title="Kaydet (Ctrl/⌘ + Enter)"
               className="flex-1 bg-primary hover:bg-primary-hover text-white"
             >
               Kaydet
+              <span className="ml-1.5 text-[10px] font-normal opacity-70">
+                Ctrl+↵
+              </span>
             </Button>
           </div>
         </form>

@@ -190,7 +190,11 @@ app.use(
   },
 );
 
-const PORT = process.env.PORT || 3001;
+// PORT=0 (bazı araçların varsayılan env değeri) rastgele bir porta bağlanır ve
+// arayüz 3001'i bulamaz (ERR_CONNECTION_REFUSED). Geçersiz değer yok sayılır:
+// .env'deki PORT=3001 devreye girer, o da yoksa 3001 kullanılır.
+const parsedPort = Number.parseInt(process.env.PORT ?? "", 10);
+const PORT = Number.isFinite(parsedPort) && parsedPort > 0 ? parsedPort : 3001;
 app.listen(PORT, () => {
   console.log(`Adaptime API running on port ${PORT}`);
   console.log(`Allowed CORS origins: ${allowedOrigins.join(", ")}`);

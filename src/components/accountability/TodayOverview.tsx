@@ -109,22 +109,31 @@ export default function TodayOverview() {
 
   return (
     <div className="space-y-3">
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {cards.map((card) => {
           const Icon = card.icon;
           return (
             <div
               key={card.label}
-              className="p-3 rounded-xl bg-surface border border-border min-w-0"
+              className="soft-card lift min-w-0 p-4"
             >
-              <div className="flex items-center gap-1.5 text-[10px] uppercase tracking-wide text-text-muted">
-                <Icon size={11} className={card.tone} />
+              <div className="flex items-center gap-2 text-[11.5px] font-medium text-text-muted">
+                <span
+                  className={`grid size-7 place-items-center rounded-full bg-surface ${card.tone}`}
+                >
+                  <Icon size={13} />
+                </span>
                 <span className="truncate">{card.label}</span>
               </div>
-              <p className="text-xs font-semibold text-text mt-1 truncate" title={card.value}>
+              <p
+                className="mt-2.5 truncate text-[15px] font-semibold leading-snug text-text"
+                title={card.value}
+              >
                 {card.value}
               </p>
-              <p className="text-[10px] text-text-muted truncate">{card.hint}</p>
+              <p className="mt-0.5 truncate text-[11.5px] text-text-muted">
+                {card.hint}
+              </p>
             </div>
           );
         })}
@@ -167,8 +176,8 @@ export default function TodayOverview() {
         </div>
       )}
 
-      <div className="p-3 rounded-xl bg-surface border border-border">
-        <div className="flex items-center justify-between text-xs mb-1.5">
+      <div className="soft-card p-3.5">
+        <div className="flex items-center justify-between text-xs mb-2">
           <span className="flex items-center gap-1.5 text-text-muted">
             <CheckCircle2 size={12} className="text-success" />
             Günlük ilerleme
@@ -177,9 +186,9 @@ export default function TodayOverview() {
             {completed}/{planned} · %{pct}
           </span>
         </div>
-        <div className="h-1.5 bg-border rounded-full overflow-hidden">
+        <div className="h-2 overflow-hidden rounded-full bg-border/60">
           <div
-            className="h-full bg-success rounded-full transition-all"
+            className="h-full rounded-full bg-[linear-gradient(90deg,var(--success),color-mix(in_oklab,var(--success)_55%,var(--primary)))] transition-all duration-700 ease-out"
             style={{ width: `${pct}%` }}
           />
         </div>

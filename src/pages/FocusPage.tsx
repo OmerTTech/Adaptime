@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
+import PageHeader from "@/components/layout/PageHeader";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import {
   FOCUS_PRESETS,
@@ -207,26 +208,23 @@ export default function FocusPage() {
   };
 
   return (
-    <div className="max-w-2xl mx-auto space-y-4">
-      <div className="flex items-start justify-between gap-2">
-        <div>
-          <h2 className="text-lg font-bold text-text flex items-center gap-2">
-            <Timer size={18} className="text-primary" />
-            Odak
-          </h2>
-          <p className="text-xs text-text-muted">
-            Pomodoro sayacı · görevle ilişkilendir · oturumlar hesabına kaydedilir.
-          </p>
-        </div>
-        <button
-          onClick={() => void toggleFullscreen()}
-          className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-border text-[11px] text-text-muted hover:text-text shrink-0"
-          title={fullscreen ? "Tam ekrandan çık" : "Tam ekran odak"}
-        >
-          {fullscreen ? <Minimize2 size={13} /> : <Maximize2 size={13} />}
-          {fullscreen ? "Çık" : "Tam ekran"}
-        </button>
-      </div>
+    <div className="mx-auto max-w-2xl space-y-5 pt-2 lg:pt-8">
+      <PageHeader
+        eyebrow="Odak"
+        title="Kendini kaptır."
+        icon={Timer}
+        description="İstersen süreli bir pomodoro, istersen süresiz flow — görevi seç, başla, sen durmadan durmasın."
+        actions={
+          <button
+            onClick={() => void toggleFullscreen()}
+            className="chip tap"
+            title={fullscreen ? "Tam ekrandan çık" : "Tam ekran odak"}
+          >
+            {fullscreen ? <Minimize2 size={13} /> : <Maximize2 size={13} />}
+            {fullscreen ? "Çık" : "Tam ekran"}
+          </button>
+        }
+      />
 
       <div className="rounded-2xl border border-border bg-surface p-5 text-center">
         <span

@@ -26,9 +26,12 @@ export default function QuickCapture() {
   };
 
   return (
-    <div className="rounded-xl border border-border bg-surface px-2.5 py-2">
-      <div className="flex items-center gap-2">
-        <Lightbulb size={14} className="text-warning shrink-0" />
+    <div className="group glass-panel px-3.5 py-2.5 transition-shadow focus-within:shadow-[0_0_0_1px_var(--ring),0_18px_40px_-24px_var(--primary)]">
+      <div className="flex items-center gap-2.5">
+        <Lightbulb
+          size={14}
+          className="shrink-0 text-warning transition-transform duration-300 group-focus-within:scale-110"
+        />
         <input
           ref={inputRef}
           data-quick-capture
@@ -46,13 +49,13 @@ export default function QuickCapture() {
           }}
           placeholder="Aklıma geldi… yaz, Enter'a bas (kısayol: N)"
           aria-label="Hızlı görev yakalama"
-          className="flex-1 min-w-0 bg-transparent text-xs text-text placeholder:text-text-muted focus:outline-none"
+          className="flex-1 min-w-0 bg-transparent text-[13px] text-text placeholder:text-text-muted/80 focus:outline-none"
         />
         <button
           type="button"
           onClick={save}
           disabled={!value.trim()}
-          className="shrink-0 flex items-center gap-1 px-2 py-1 rounded-lg bg-primary/10 border border-primary/30 text-primary text-[11px] font-medium hover:bg-primary/20 transition-colors disabled:opacity-40"
+          className="tap shrink-0 flex items-center gap-1 px-3 py-1.5 rounded-full bg-primary/12 text-primary text-[11px] font-semibold hover:bg-primary/22 disabled:opacity-40"
         >
           <Plus size={11} />
           Ekle

@@ -1,27 +1,33 @@
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
-import { toggleViewMode } from "@/store/slices/uiSlice";
-import { Clock, List } from "lucide-react";
+import { setViewMode } from "@/store/slices/uiSlice";
+import { Clock, List, Timer } from "lucide-react";
+import type { ViewMode } from "@/types";
+
+const MODES: { id: ViewMode; label: string; icon: typeof Clock }[] = [
+  { id: "oclock", label: "Saat", icon: Clock },
+  { id: "digital", label: "Dijital", icon: Timer },
+  { id: "timeline", label: "Timeline", icon: List },
+];
 
 export default function ViewToggle() {
   const dispatch = useAppDispatch();
   const viewMode = useAppSelector((state) => state.ui.viewMode);
 
   return (
-    <button
-      onClick={() => dispatch(toggleViewMode())}
-      className="flex items-center gap-2 px-4 py-2 rounded-xl bg-surface border border-border hover:border-primary/50 transition-all text-sm"
-    >
-      {viewMode === "oclock" ? (
-        <>
-          <List size={16} className="text-primary" />
-          <span className="text-text">Timeline</span>
-        </>
-      ) : (
-        <>
-          <Clock size={16} className="text-primary" />
-          <span className="text-text">Saat</span>
-        </>
-      )}
-    </button>
+    <div className="glass-panel flex items-center gap-1 rounded-full p-1">
+      {MODES.map(({ id, label, icon: Icon }) => (
+        <button
+          key={id}
+          onClick={() => dispatch(setViewMode(id))}
+          data-active={viewMode === id}
+          aria-pressed={viewMode === id}
+          title={`${label} görünümü`}
+          className="chip tap"
+        >
+          <Icon size={14} />
+          {label}
+        </button>
+      ))}
+    </div>
   );
 }

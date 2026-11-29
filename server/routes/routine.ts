@@ -636,8 +636,15 @@ router.post("/:date/carry-all", authMiddleware, async (req: AuthRequest, res) =>
 router.get("/archive", authMiddleware, async (req: AuthRequest, res) => {
   try {
     const limit = Math.min(Number(req.query.limit) || 20, 50);
+    // "Son silinen": yalnızca son 24 saat. Haftalar önce silinmiş görevler
+    // listeyi doldurup bugünün kayıtlarını görünmez yapmasın.
+    const since = new Date(Date.now() - 24 * 3600 * 1000);
     // Geri yüklenenler listede tekrar görünmesin.
-    const items = await TaskArchive.find({ userId: req.userId, restoredAt: null })
+    const items = await TaskArchive.find({
+      userId: req.userId,
+      restoredAt: null,
+      removedAt: { $gte: since },
+    })
       .sort({ removedAt: -1 })
       .limit(limit);
     res.json({

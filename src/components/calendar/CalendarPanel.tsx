@@ -89,6 +89,7 @@ export default function CalendarPanel() {
   const progressive = useAppSelector((s) => s.ui.progressiveLists);
   const today = getTodayString();
 
+  // Takvim varsayılan olarak kapalı durur; kullanıcı isterse başlıktan açar.
   const [open, setOpen] = useState(false);
   const [view, setView] = useState<CalView>("month");
   const [anchor, setAnchor] = useState(selectedDate.slice(0, 7));
@@ -143,9 +144,11 @@ export default function CalendarPanel() {
   }, [selectedDate, token]);
 
   useEffect(() => {
-    if (!open || !token) return;
-    // Başlıktaki görev sayısı ve gün görünümü için gün her zaman yüklenir.
+    if (!token) return;
+    // Başlıktaki "açık görev" sayısı takvim kapalıyken de doğru olsun:
+    // gün her zaman yüklenir, ay/yıl yalnızca panel açıkken.
     void loadDay();
+    if (!open) return;
     if (view === "month") void loadMonth();
     else if (view === "year") void loadYear();
   }, [open, view, token, loadMonth, loadYear, loadDay, dayRefresh]);
@@ -212,44 +215,50 @@ export default function CalendarPanel() {
   };
 
   const monthTotal = monthDays.reduce((sum, d) => sum + d.total, 0);
-  const dayCount = dayTasks.filter((t) => t.status !== "completed").length;
+  const dayCount = dayTasks.filter(
+    (t) => t.status !== "completed" && t.status !== "skipped",
+  ).length;
   const [ay, am] = anchor.split("-").map(Number);
 
   return (
     <div
       ref={cardRef}
-      className="rounded-xl border border-border bg-surface overflow-hidden"
+      className="glass-panel overflow-hidden animate-enter"
     >
       <button
         onClick={() => setOpen((v) => !v)}
-        className="w-full flex items-center gap-2 px-3 py-2.5 text-left hover:bg-surface-hover/40 transition-colors"
+        className="group flex w-full items-center gap-2.5 px-5 py-4 text-left transition-colors hover:bg-surface-hover/40"
       >
-        <CalendarDays size={14} className="text-primary shrink-0" />
-        <h3 className="text-xs font-semibold text-text-muted uppercase shrink-0">
+        <CalendarDays size={15} className="shrink-0 text-primary" />
+        <h3 className="shrink-0 text-[12px] font-semibold tracking-wide text-text-muted">
           Takvim
         </h3>
-        <span className="text-[11px] px-1.5 py-0.5 rounded-md bg-primary/15 text-primary font-medium">
+        <span className="rounded-full bg-primary/12 px-2.5 py-1 text-[11.5px] font-medium text-primary">
           {selectedDate === today ? "Bugün" : shortDate(selectedDate)}
         </span>
-        <span className="text-[10px] text-text-muted/80">
-          {dayCount} açık görev
+        <span className="text-[11.5px] text-text-muted/80">
+          {dayTasks.length === 0
+            ? "görev yok"
+            : dayCount === 0
+              ? "hepsi tamam"
+              : `${dayCount} açık görev`}
         </span>
-        <span className="ml-auto text-text-muted">
+        <span className="ml-auto text-text-muted transition-transform duration-300 group-hover:translate-y-0.5">
           {open ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
         </span>
       </button>
 
       {open && (
-        <div className="px-3 pb-3 space-y-2.5">
+        <div className="px-4 pb-4 space-y-3 animate-fade-in">
           <div className="flex items-center gap-1.5">
             <div className="flex rounded-lg bg-background/70 p-0.5">
               {(["day", "month", "year"] as CalView[]).map((v) => (
                 <button
                   key={v}
                   onClick={() => setView(v)}
-                  className={`px-2.5 py-1 rounded-md text-[11px] font-medium transition-colors ${
+                  className={`tap px-3 py-1 rounded-full text-[11px] font-medium ${
                     view === v
-                      ? "bg-primary text-white"
+                      ? "bg-[linear-gradient(135deg,var(--primary),color-mix(in_oklab,var(--primary)_76%,var(--primary-bright)))] text-primary-foreground shadow-[0_4px_12px_-6px_var(--primary)]"
                       : "text-text-muted hover:text-text"
                   }`}
                 >
@@ -320,12 +329,12 @@ export default function CalendarPanel() {
                         rememberTop();
                         dispatch(setSelectedDate(date));
                       }}
-                      className={`relative h-9 rounded-lg flex flex-col items-center justify-center transition-all ${
+                      className={`tap relative h-9 rounded-xl flex flex-col items-center justify-center ${
                         isSelected
-                          ? "bg-primary text-white shadow-sm shadow-primary/30"
+                          ? "bg-[linear-gradient(140deg,var(--primary),color-mix(in_oklab,var(--primary)_74%,var(--primary-bright)))] text-primary-foreground shadow-[0_8px_20px_-10px_var(--primary)]"
                           : isToday
-                            ? "bg-primary/15 text-text ring-1 ring-primary/40"
-                            : "text-text-muted hover:text-text hover:bg-surface-hover"
+                            ? "bg-primary/12 text-text ring-1 ring-primary/35"
+                            : "text-text-muted hover:text-text hover:bg-surface-hover/70"
                       }`}
                     >
                       <span className="text-[11px] tabular-nums leading-none">
@@ -411,7 +420,7 @@ export default function CalendarPanel() {
           )}
 
           {view === "day" && (
-            <div className="rounded-lg bg-background/60 p-2.5">
+            <div className="rounded-2xl border border-border/60 bg-background/45 p-3">
               <div className="flex items-center justify-between">
                 <span className="text-[12px] font-medium text-text">
                   {longDate(selectedDate)}

@@ -1,7 +1,7 @@
 import { AuthProvider, useAuth } from "@/contexts/AuthContext";
 import { ThemeProvider } from "@/contexts/ThemeContext";
 import { I18nProvider, useI18n } from "@/i18n";
-import ThemeToggle from "@/components/ThemeToggle";
+import AmbientField from "@/components/layout/AmbientField";
 import LoginPage from "@/pages/LoginPage";
 import TodayPage from "@/pages/TodayPage";
 import SharedPlanPage from "@/pages/SharedPlanPage";
@@ -15,8 +15,11 @@ function AppContent() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className="text-text-muted text-sm">{t("common.loading")}</div>
+      <div className="boot-screen">
+        <div className="flex flex-col items-center gap-3">
+          <span className="boot-mark" aria-hidden="true" />
+          <span className="text-sm text-text-muted">{t("common.loading")}</span>
+        </div>
       </div>
     );
   }
@@ -33,6 +36,7 @@ function App() {
     return (
       <I18nProvider>
         <ThemeProvider>
+          <AmbientField />
           <SharedPlanPage token={SHARED_TOKEN} />
         </ThemeProvider>
       </I18nProvider>
@@ -43,8 +47,8 @@ function App() {
     <I18nProvider>
       <ThemeProvider>
         <AuthProvider>
+          <AmbientField />
           <AppContent />
-          <ThemeToggle />
         </AuthProvider>
       </ThemeProvider>
     </I18nProvider>

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
+import PageHeader from "@/components/layout/PageHeader";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import {
   deleteDiaryEntry,
@@ -246,43 +247,38 @@ export default function DiaryPage() {
   ];
 
   return (
-    <div className="max-w-3xl mx-auto space-y-4">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h2 className="text-lg font-bold text-text flex items-center gap-2">
-            <BookOpen size={18} className="text-primary" />
-            Günlük
-          </h2>
-          <p className="text-xs text-text-muted">
-            Gününü, gelişimini ve sonraki adımlarını kaydet. Mentor mesajları bu
-            notları da dikkate alır.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-1">
-          <button
-            onClick={() => selectDate(shiftDate(date, -1))}
-            className="p-1.5 rounded-lg bg-surface border border-border text-text-muted hover:text-text"
-            title="Önceki gün"
-          >
-            <ChevronLeft size={14} />
-          </button>
-          <button
-            onClick={() => selectDate(today)}
-            className="px-2.5 py-1.5 rounded-lg bg-surface border border-border text-[11px] text-text-muted hover:text-text"
-          >
-            Bugün
-          </button>
-          <button
-            onClick={() => selectDate(shiftDate(date, 1))}
-            disabled={date >= today}
-            className="p-1.5 rounded-lg bg-surface border border-border text-text-muted hover:text-text disabled:opacity-40"
-            title="Sonraki gün"
-          >
-            <ChevronRight size={14} />
-          </button>
-        </div>
-      </div>
+    <div className="mx-auto max-w-3xl space-y-5 pt-2 lg:pt-8">
+      <PageHeader
+        eyebrow="Günlük"
+        title="Bugün nasıldı?"
+        icon={BookOpen}
+        description="Gününü, gelişimini ve sonraki adımını yaz. Mentor mesajları bu notları da dikkate alır."
+        actions={
+          <div className="flex items-center gap-1">
+            <button
+              onClick={() => selectDate(shiftDate(date, -1))}
+              className="tap grid size-8 place-items-center rounded-full bg-surface text-text-muted hover:text-text"
+              title="Önceki gün"
+            >
+              <ChevronLeft size={14} />
+            </button>
+            <button
+              onClick={() => selectDate(today)}
+              className="chip tap"
+            >
+              Bugün
+            </button>
+            <button
+              onClick={() => selectDate(shiftDate(date, 1))}
+              disabled={date >= today}
+              className="tap grid size-8 place-items-center rounded-full bg-surface text-text-muted hover:text-text disabled:opacity-40"
+              title="Sonraki gün"
+            >
+              <ChevronRight size={14} />
+            </button>
+          </div>
+        }
+      />
 
       <div className="flex items-center gap-2 text-xs text-text-muted">
         <CalendarDays size={13} />

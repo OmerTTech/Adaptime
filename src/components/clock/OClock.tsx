@@ -11,7 +11,7 @@ const SIZE = 420;
 const CX = SIZE / 2;
 const CY = SIZE / 2;
 const OUTER_R = 185;
-const INNER_R = 120;
+const HOUR_NUM_R = 150;
 const TEXT_R = OUTER_R + 24;
 const TEXT_SPREAD = 35;
 
@@ -42,42 +42,8 @@ function isInRange(a: number, start: number, end: number) {
   return a >= s || a <= e;
 }
 
-function getTextArc(midAngle: number, left: number, right: number) {
-  const back = midAngle - left;
-  const forth = midAngle + right;
-  if (midAngle >= 45 && midAngle < 90) {
-    return { start: back, end: forth, sweep: 1, side: "right" as const };
-  } else if (midAngle >= 90 && midAngle < 135) {
-    return { start: forth, end: back, sweep: 0, side: "right" as const };
-  } else if (midAngle >= 135 && midAngle < 225) {
-    return { start: forth, end: back, sweep: 0, side: "right" as const };
-  } else if (midAngle >= 225 && midAngle < 270) {
-    return { start: forth, end: back, sweep: 0, side: "left" as const };
-  } else if (midAngle >= 270 && midAngle < 315) {
-    return { start: back, end: forth, sweep: 1, side: "left" as const };
-  } else {
-    return { start: back, end: forth, sweep: 1, side: "left" as const };
-  }
-}
-
-function textArcPath(
-  cx: number,
-  cy: number,
-  r: number,
-  start: number,
-  end: number,
-  sweep: number,
-) {
-  const s = polar(cx, cy, r, start);
-  const e = polar(cx, cy, r, end);
-  const diff =
-    sweep === 1 ? (end - start + 360) % 360 : (start - end + 360) % 360;
-  const large = diff > 180 ? 1 : 0;
-  return `M ${s.x} ${s.y} A ${r} ${r} 0 ${large} ${sweep} ${e.x} ${e.y}`;
-}
-
 const RING_STEP = 22;
-const MAX_RING = 3;
+const MAX_RING = 2;
 
 type AngleInterval = { start: number; end: number };
 
@@ -139,7 +105,7 @@ export default function OClock() {
   const taskRanges = ordered.map((task, index) => {
     const { a1, a2 } = spans[index];
     const sweep = a2 - a1;
-    const midAngle = a1 + sweep / 2;
+    const midAngle = normDeg(a1 + sweep / 2);
     // Yazı önce görevin kendi yayına sığar; sığmazsa yalnızca komşularla
     // paylaşılan boşluğun yarısı kadar taşabilir (komşu yazıyla çakışmaz).
     const prevEnd = index > 0 ? spans[index - 1].a2 : a1 - TEXT_SPREAD;
@@ -150,18 +116,14 @@ export default function OClock() {
     const leftHalf = Math.min(TEXT_SPREAD, sweep / 2 + gapBefore / 2);
     const rightHalf = Math.min(TEXT_SPREAD, sweep / 2 + gapAfter / 2);
     const textArcDeg = Math.max(0, leftHalf + rightHalf - 2);
-    const {
-      start,
-      end,
-      sweep: textSweep,
-      side,
-    } = getTextArc(midAngle, leftHalf, rightHalf);
-    const arcLen = (textArcDeg * Math.PI * TEXT_R) / 180;
-    let fontSize = 16;
-    while (fontSize > 8 && task.title.length * 0.58 * fontSize > arcLen) {
+    // Düz (teğetsel) yazı: sığabileceği kiriş uzunluğu.
+    const chord =
+      2 * TEXT_R * Math.sin((Math.min(textArcDeg, 180) * Math.PI) / 360);
+    let fontSize = 15;
+    while (fontSize > 8 && task.title.length * 0.55 * fontSize > chord) {
       fontSize -= 0.5;
     }
-    const maxChars = Math.floor(arcLen / (0.58 * fontSize));
+    const maxChars = Math.floor(chord / (0.55 * fontSize));
     const label =
       task.title.length > maxChars && maxChars > 1
         ? `${task.title.slice(0, maxChars - 1).trimEnd()}…`
@@ -171,13 +133,11 @@ export default function OClock() {
       a1,
       a2,
       sweep,
-      textStart: start,
-      textEnd: end,
-      textSweep,
-      textSide: side,
       fontSize,
       label,
       midAngle,
+      // Saatin alt yarısında yazı 180° çevrilir: hiçbir etiket baş aşağı durmaz.
+      labelRot: midAngle >= 90 && midAngle < 270 ? midAngle - 180 : midAngle,
       leftHalf,
       rightHalf,
       showLabel: maxChars >= 3,
@@ -210,23 +170,8 @@ export default function OClock() {
 
   return (
     <div className="flex flex-col items-center gap-4">
-      <div className="relative select-none w-full max-w-[560px]">
+      <div className="relative w-full max-w-[330px] select-none sm:max-w-[440px]">
         <svg viewBox="-70 -70 560 560" className="w-full h-auto">
-          <defs>
-            {placed.map((task) => {
-              if (task.status === "skipped") return null;
-              const pathD = textArcPath(
-                CX,
-                CY,
-                task.textRadius,
-                task.textStart,
-                task.textEnd,
-                task.textSweep,
-              );
-              return <path key={task.id} id={`tp-${task.id}`} d={pathD} />;
-            })}
-          </defs>
-
           <circle
             cx={CX}
             cy={CY}
@@ -289,7 +234,7 @@ export default function OClock() {
           })}
 
           {HOURS.map((num, i) => {
-            const pos = polar(CX, CY, 108, i * 30);
+            const pos = polar(CX, CY, HOUR_NUM_R, i * 30);
             return (
               <text
                 key={num}
@@ -306,8 +251,6 @@ export default function OClock() {
               </text>
             );
           })}
-
-          <circle cx={CX} cy={CY} r={INNER_R} fill="var(--background)" />
 
           <line
             x1={CX}
@@ -334,39 +277,37 @@ export default function OClock() {
             y1={polar(CX, CY, -15, secDeg).y}
             x2={polar(CX, CY, 120, secDeg).x}
             y2={polar(CX, CY, 120, secDeg).y}
-            stroke="#6366f1"
+            stroke="var(--primary)"
             strokeWidth="1.5"
             strokeLinecap="round"
             opacity={0.8}
           />
 
-          <circle cx={CX} cy={CY} r={7} fill="#6366f1" />
+          <circle cx={CX} cy={CY} r={7} fill="var(--primary)" />
           <circle cx={CX} cy={CY} r={3} fill="var(--background)" />
 
           {placed.map((task) => {
             if (task.status === "skipped" || !task.showLabel) return null;
+            const pos = polar(CX, CY, task.textRadius, task.midAngle);
             return (
-              <g key={`txt-${task.id}`}>
-                <text
-                  fontSize={task.fontSize}
-                  fontWeight="600"
-                  fill="var(--text)"
-                  style={{
-                    pointerEvents: "auto",
-                    textShadow: "0 1px 4px rgba(0,0,0,0.9)",
-                  }}
-                >
-                  <title>{task.title}</title>
-                  <textPath
-                    href={`#tp-${task.id}`}
-                    startOffset="50%"
-                    textAnchor="middle"
-                    {...({ side: task.textSide } as any)}
-                  >
-                    {task.label}
-                  </textPath>
-                </text>
-              </g>
+              <text
+                key={`txt-${task.id}`}
+                x={pos.x}
+                y={pos.y}
+                textAnchor="middle"
+                dominantBaseline="central"
+                fontSize={task.fontSize}
+                fontWeight="600"
+                fill="var(--text)"
+                stroke="var(--background)"
+                strokeWidth={3}
+                paintOrder="stroke"
+                transform={`rotate(${task.labelRot} ${pos.x} ${pos.y})`}
+                style={{ pointerEvents: "auto" }}
+              >
+                <title>{task.title}</title>
+                {task.label}
+              </text>
             );
           })}
         </svg>
@@ -438,15 +379,14 @@ export default function OClock() {
       )}
 
       {tasks.length === 0 && (
-        <p className="text-sm" style={{ color: "var(--text-muted)" }}>
-          Henüz görev eklenmedi. + butonu ile başlayın.
+        <p className="rounded-full bg-surface/60 px-3.5 py-1.5 text-[12px] text-text-muted">
+          Henüz görev eklenmedi · + ile bir tane ekle
         </p>
       )}
 
       {unscheduledCount > 0 && (
-        <p className="text-xs" style={{ color: "var(--text-muted)" }}>
-          {unscheduledCount} görev saatsiz (Yapılacaklar). Zamanlayıp saate
-          ekleyebilirsin.
+        <p className="rounded-full bg-surface/50 px-3.5 py-1.5 text-[11.5px] text-text-muted">
+          {unscheduledCount} saatsiz görev · Yapılacaklar'da bekliyor
         </p>
       )}
     </div>

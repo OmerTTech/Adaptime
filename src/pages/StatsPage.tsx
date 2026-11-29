@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
+import PageHeader from "@/components/layout/PageHeader";
 import { loadRoutineHistory, setStreak } from "@/store/slices/routineSlice";
 import { loadDiaryEntries } from "@/store/slices/diarySlice";
 import { useAppSelector, useAppDispatch } from "@/store/hooks";
@@ -292,24 +293,21 @@ export default function StatsPage() {
   const totalDays = deep.filter((v) => v.total > 0).length;
 
   return (
-    <div className="max-w-2xl mx-auto space-y-4">
-      <div>
-        <h2 className="text-lg font-bold text-text flex items-center gap-2">
-          <BarChart3 size={18} className="text-primary" />
-          İstatistikler
-        </h2>
-        <p className="text-xs text-text-muted">
-          Güne bakış ve son {DEEP} günün özeti.
-        </p>
-      </div>
+    <div className="mx-auto max-w-2xl space-y-5 pt-2 lg:pt-8">
+      <PageHeader
+        eyebrow="Analiz"
+        title="Ritminin fotoğrafı"
+        icon={BarChart3}
+        description={`Bugünün özeti ve son ${DEEP} günün eğilimi. Grafiklere değil, tek bakışta anlaşılan sayılara odaklan.`}
+      />
 
       <div className="grid grid-cols-2 gap-3">
-        <div className="p-4 rounded-xl bg-surface border border-border">
+        <div className="p-4 rounded-2xl bg-surface border border-border">
           <div className="flex items-center gap-2 text-xs text-text-muted">
             <CheckCircle size={14} className="text-success" />
             Bugün tamamlanan
           </div>
-          <div className="text-3xl font-bold text-text mt-1 tabular-nums">
+          <div className="text-[27px] font-semibold text-text mt-1 tabular-nums">
             {doneToday}
             <span className="text-base text-text-muted font-medium">
               /{todayTasks.length}
@@ -326,12 +324,12 @@ export default function StatsPage() {
           </p>
         </div>
 
-        <div className="p-4 rounded-xl bg-surface border border-border">
+        <div className="p-4 rounded-2xl bg-surface border border-border">
           <div className="flex items-center gap-2 text-xs text-text-muted">
             <Flame size={14} className="text-warning" />
             Odak süresi (7 gün)
           </div>
-          <div className="text-3xl font-bold text-text mt-1 tabular-nums">
+          <div className="text-[27px] font-semibold text-text mt-1 tabular-nums">
             {Math.round(weekFocus / 60)}sa
             <span className="text-base text-text-muted font-medium">
               {" "}
@@ -344,7 +342,7 @@ export default function StatsPage() {
         </div>
       </div>
 
-      <div className="p-4 rounded-xl bg-surface border border-border">
+      <div className="p-4 rounded-2xl bg-surface border border-border">
         <div className="flex items-center gap-2 text-sm font-medium text-text">
           <Trophy size={14} className="text-warning" />
           Bu hafta kazandıkların
@@ -415,7 +413,7 @@ export default function StatsPage() {
         </div>
       </div>
 
-      <div className="p-4 rounded-xl bg-surface border border-border">
+      <div className="p-4 rounded-2xl bg-surface border border-border">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 text-sm font-medium text-text">
             <CalendarDays size={14} className="text-primary" />
@@ -474,7 +472,7 @@ export default function StatsPage() {
       </div>
 
       {sleep.pairs.length > 0 && (
-        <div className="p-4 rounded-xl bg-surface border border-border">
+        <div className="p-4 rounded-2xl bg-surface border border-border">
           <div className="flex items-center gap-2 text-sm font-medium text-text">
             <Moon size={14} className="text-primary" />
             Uyku ve tamamlama
@@ -503,7 +501,7 @@ export default function StatsPage() {
       )}
 
       {accuracy.length > 0 && (
-        <div className="p-4 rounded-xl bg-surface border border-border">
+        <div className="p-4 rounded-2xl bg-surface border border-border">
           <div className="flex items-center gap-2 text-sm font-medium text-text">
             <TrendingUp size={14} className="text-primary" />
             Süre tahminin tutuyor mu?
@@ -534,7 +532,7 @@ export default function StatsPage() {
                         item.ratio > 1.15
                           ? "#f59e0b"
                           : item.ratio < 0.85
-                            ? "#6366f1"
+                            ? "var(--primary)"
                             : "var(--success)",
                     }}
                   />
@@ -546,7 +544,7 @@ export default function StatsPage() {
       )}
 
       {summary && (
-        <div className="p-4 rounded-xl bg-surface border border-border space-y-3">
+        <div className="p-4 rounded-2xl bg-surface border border-border space-y-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2 text-sm font-medium text-text">
               <Activity size={14} className="text-primary" />
@@ -677,7 +675,7 @@ export default function StatsPage() {
         </div>
       )}
 
-      <div className="p-4 rounded-xl bg-surface border border-border">
+      <div className="p-4 rounded-2xl bg-surface border border-border">
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2 text-sm font-medium text-text">
             <TrendingUp size={14} className="text-primary" />
@@ -694,7 +692,7 @@ export default function StatsPage() {
         </div>
       </div>
 
-      <div className="p-4 rounded-xl bg-surface border border-border">
+      <div className="p-4 rounded-2xl bg-surface border border-border">
         <div className="flex items-center gap-2 text-sm font-medium text-text mb-3">
           <BarChart3 size={14} className="text-primary" />
           Son 30 Gün
@@ -702,7 +700,7 @@ export default function StatsPage() {
         {renderBars(deep, maxSharp)}
       </div>
 
-      <div className="p-4 rounded-xl bg-surface border border-border flex items-center justify-between">
+      <div className="p-4 rounded-2xl bg-surface border border-border flex items-center justify-between">
         <div className="flex items-center gap-2 text-sm text-text">
           <CircleSlash size={14} className="text-text-muted" />
           Saatsiz bekleyen
@@ -713,7 +711,7 @@ export default function StatsPage() {
       </div>
 
       {history.length > 0 && (
-        <div className="p-4 rounded-xl bg-surface border border-border">
+        <div className="p-4 rounded-2xl bg-surface border border-border">
           <p className="text-sm font-medium text-text mb-2">Son Günler</p>
           <div className="space-y-1.5">
             {history.slice(0, 8).map((r) => {

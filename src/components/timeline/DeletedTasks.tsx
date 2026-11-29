@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { loadTodayRoutine } from "@/store/slices/routineSlice";
@@ -13,9 +13,24 @@ interface ArchivedItem {
   color: string;
 }
 
+/** "3 dk önce" — 24 saatten eski kayıt sunucudan zaten gelmiyor. */
+function relativeTime(ms: number): string {
+  if (!ms) return "";
+  const diff = Date.now() - ms;
+  if (diff < 60_000) return "az önce";
+  const minutes = Math.floor(diff / 60_000);
+  if (minutes < 60) return `${minutes} dk önce`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours} sa önce`;
+  return new Date(ms).toLocaleDateString("tr-TR", {
+    day: "numeric",
+    month: "short",
+  });
+}
+
 /**
  * Son silinen görevler: yanlışlıkla silinen görev geri yüklenebilir.
- * Takvimin hemen altında, görev listelerinin yanında durur.
+ * Yalnızca son 24 saat gösterilir; eski kayıtlar listeyi doldurmaz.
  */
 export default function DeletedTasks() {
   const { token } = useAuth();
@@ -23,37 +38,42 @@ export default function DeletedTasks() {
   const [archived, setArchived] = useState<ArchivedItem[]>([]);
   const [busy, setBusy] = useState<string | null>(null);
   const [showArchive, setShowArchive] = useState(false);
+  const requestId = useRef(0);
   const taskCount = useAppSelector(
     (s) => s.routine.currentRoutine?.tasks.length ?? 0,
   );
 
-  // Görev eklenip silindikçe arşivi tazele (kayıt 1.5 sn debounce'lı).
+  // Görev eklenip silindikçe arşivi tazele. İstek sırası korunur: geç gelen
+  // yanıt yeni listeyi ezmesin.
   useEffect(() => {
     if (!token) return;
     let alive = true;
+    const id = ++requestId.current;
     const timer = setTimeout(() => {
       routineApi
         .archive(token, 15)
         .then((res) => {
-          if (alive) setArchived(res.items ?? []);
+          if (alive && id === requestId.current) setArchived(res.items ?? []);
         })
         .catch(() => {
           /* sessiz */
         });
-    }, 2400);
+    }, 900);
     return () => {
       alive = false;
       clearTimeout(timer);
     };
   }, [token, taskCount]);
 
+  // İlk açılış: arşiv hemen bir kez okunur.
   useEffect(() => {
     if (!token) return;
     let alive = true;
+    const id = ++requestId.current;
     routineApi
       .archive(token, 15)
       .then((res) => {
-        if (alive) setArchived(res.items ?? []);
+        if (alive && id === requestId.current) setArchived(res.items ?? []);
       })
       .catch(() => {
         /* sessiz */
@@ -78,13 +98,14 @@ export default function DeletedTasks() {
   if (archived.length === 0) return null;
 
   return (
-    <div className="w-full max-w-2xl mx-auto mt-2 rounded-xl border border-border bg-surface p-3">
+    <div className="soft-card mt-3 w-full p-4">
       <button
         onClick={() => setShowArchive((v) => !v)}
-        className="flex items-center gap-1.5 text-[11px] text-text-muted hover:text-text transition-colors"
+        className="flex w-full items-center gap-1.5 text-[11px] text-text-muted hover:text-text transition-colors"
       >
         <ArchiveRestore size={12} />
-        Son silinen görevler ({archived.length})
+        Son 24 saatte silinenler ({archived.length})
+        <span className="flex-1" />
         {showArchive ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
       </button>
 
@@ -93,7 +114,7 @@ export default function DeletedTasks() {
           {archived.map((item) => (
             <div
               key={item.id}
-              className="flex items-center gap-2 rounded-lg bg-background/60 px-2 py-1.5"
+              className="flex items-center gap-2 rounded-xl bg-background/45 px-2.5 py-2 transition-colors hover:bg-surface-hover/40"
             >
               <span
                 className="w-2 h-2 rounded-full shrink-0 opacity-70"
@@ -105,13 +126,16 @@ export default function DeletedTasks() {
               >
                 {item.title}
               </span>
-              <span className="text-[10px] text-text-muted/70 shrink-0">
-                {item.dateKey}
+              <span
+                className="text-[10px] text-text-muted/70 shrink-0"
+                title={item.dateKey}
+              >
+                {relativeTime(item.removedAt)}
               </span>
               <button
                 onClick={() => restore(item)}
                 disabled={busy !== null}
-                className="shrink-0 px-2 py-1 rounded-lg bg-primary/15 text-primary text-[11px] font-medium hover:bg-primary/25 transition-colors disabled:opacity-50"
+                className="tap shrink-0 px-2.5 py-1 rounded-full bg-primary/15 text-primary text-[11px] font-medium hover:bg-primary/25 disabled:opacity-50"
               >
                 {busy === item.id ? (
                   <Loader2 size={11} className="animate-spin" />

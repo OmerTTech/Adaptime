@@ -1,7 +1,7 @@
 export type TaskStatus =
   "pending" | "active" | "paused" | "completed" | "skipped";
 
-export type ViewMode = "oclock" | "timeline";
+export type ViewMode = "oclock" | "digital" | "timeline";
 
 export type PauseMode = "shift" | "cut" | "balance";
 

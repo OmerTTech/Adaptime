@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
+import PageHeader from "@/components/layout/PageHeader";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import {
   clearFirstSteps,
@@ -180,22 +181,23 @@ export default function MentorPage() {
   const aiActive = (ai?.availableKeys ?? 0) > 0 && settings?.aiEnabled !== false;
 
   return (
-    <div className="max-w-2xl mx-auto space-y-4">
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <h2 className="text-lg font-bold text-text flex items-center gap-2">
-            <BrainCircuit size={18} className="text-primary" />
-            AI Mentor
-          </h2>
-          <p className="text-xs text-text-muted">
+    <div className="mx-auto max-w-2xl space-y-5 pt-2 lg:pt-8">
+      <PageHeader
+        eyebrow="Hesap verebilirlik"
+        title="AI Mentor"
+        icon={BrainCircuit}
+        description={
+          <>
             Saatlik hesap verebilirlik · {settings?.timezone ?? "Asia/Baku"} ·{" "}
             {settings?.enabled === false
               ? "kontroller kapalı"
               : nextCheckAt
                 ? `sonraki kontrol ${formatClock(nextCheckAt)} (${formatRelative(nextCheckAt)})`
                 : "program yok"}
-          </p>
-        </div>
+          </>
+        }
+        actions={
+          <>
         <div className="flex items-center gap-1.5">
           <span
             className={`text-[10px] px-2 py-1 rounded-full border ${
@@ -224,7 +226,9 @@ export default function MentorPage() {
             Kontrol et
           </button>
         </div>
-      </div>
+          </>
+        }
+      />
 
       {error && (
         <div className="text-xs text-danger bg-danger/10 border border-danger/25 rounded-xl px-3 py-2">

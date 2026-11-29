@@ -10,15 +10,15 @@ export default function AddRoutineFAB() {
   const [showTemplates, setShowTemplates] = useState(false);
 
   return (
-    <div className="fixed bottom-[calc(1.5rem+env(safe-area-inset-bottom))] right-6 z-50">
+    <div className="fixed bottom-[calc(6.5rem+env(safe-area-inset-bottom))] right-5 z-50 lg:bottom-[calc(2.25rem+env(safe-area-inset-bottom))] lg:right-8">
       {isOpen && (
-        <div className="absolute bottom-16 right-0 space-y-2 animate-in fade-in slide-in-from-bottom-2">
+        <div className="absolute bottom-[4.5rem] right-0 space-y-2">
           <button
             onClick={() => {
               dispatch(openAddModal());
               setIsOpen(false);
             }}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-surface border border-border text-text text-sm font-medium shadow-lg hover:bg-surface-hover transition-all whitespace-nowrap"
+            className="tap animate-enter flex items-center gap-2.5 px-4 py-2.5 rounded-2xl glass-panel text-text text-sm font-medium hover:bg-surface-hover whitespace-nowrap"
           >
             <Plus size={16} className="text-primary" />
             Manuel Ekle
@@ -28,7 +28,7 @@ export default function AddRoutineFAB() {
               dispatch(openAddModal("ai"));
               setIsOpen(false);
             }}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-surface border border-border text-text text-sm font-medium shadow-lg hover:bg-surface-hover transition-all whitespace-nowrap"
+            className="tap animate-enter stagger-1 flex items-center gap-2.5 px-4 py-2.5 rounded-2xl glass-panel text-text text-sm font-medium hover:bg-surface-hover whitespace-nowrap"
           >
             <Sparkles size={16} className="text-warning" />
             AI ile Oluştur
@@ -38,7 +38,7 @@ export default function AddRoutineFAB() {
               setShowTemplates(true);
               setIsOpen(false);
             }}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-surface border border-border text-text text-sm font-medium shadow-lg hover:bg-surface-hover transition-all whitespace-nowrap"
+            className="tap animate-enter stagger-2 flex items-center gap-2.5 px-4 py-2.5 rounded-2xl glass-panel text-text text-sm font-medium hover:bg-surface-hover whitespace-nowrap"
           >
             <LayoutTemplate size={16} className="text-success" />
             Şablon Kullan
@@ -48,14 +48,14 @@ export default function AddRoutineFAB() {
       <button
         onClick={() => setIsOpen(!isOpen)}
         aria-label={isOpen ? "Menüyü kapat" : "Görev ekle"}
-        className={`w-14 h-14 rounded-full shadow-lg flex items-center justify-center transition-all hover:scale-105 active:scale-95 ${
+        className={`tap flex size-14 items-center justify-center rounded-full border border-white/25 transition-all duration-300 hover:scale-105 active:scale-95 ${
           isOpen
-            ? "bg-surface border border-border rotate-45"
-            : "bg-primary hover:bg-primary-hover text-white shadow-primary/25"
+            ? "rotate-45 glass-panel"
+            : "bg-[linear-gradient(140deg,var(--primary),color-mix(in_oklab,var(--primary)_70%,var(--primary-bright)))] text-primary-foreground shadow-[0_14px_34px_-12px_var(--primary)]"
         }`}
       >
         {isOpen ? (
-          <X size={24} className="text-text -rotate-45" />
+          <X size={24} className="text-text -rotate-0 transition-transform duration-300" />
         ) : (
           <Plus size={24} />
         )}

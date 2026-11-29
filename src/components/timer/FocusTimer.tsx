@@ -217,18 +217,18 @@ export default function FocusTimer() {
     <Fragment>
     <div
       data-focus-timer="true"
-      className={`w-full max-w-md mx-auto transition-opacity ${dimmed ? "opacity-30 pointer-events-none" : ""}`}
+      className={`w-full max-w-lg mx-auto transition-opacity ${dimmed ? "opacity-30 pointer-events-none" : ""}`}
     >
       <div
-        className="relative rounded-2xl border-2 p-8 text-center transition-all"
+        className="relative rounded-[2.25rem] border p-8 text-center transition-all"
         style={{
-          borderColor: currentTask.color,
-          backgroundColor: currentTask.color + "08",
+          borderColor: currentTask.color + "38",
+          backgroundColor: currentTask.color + "0d",
+          backdropFilter: "blur(30px) saturate(160%)",
+          WebkitBackdropFilter: "blur(30px) saturate(160%)",
           boxShadow: isTimeUp
-            ? "0 0 0 3px rgba(239,68,68,0.35), 0 0 34px rgba(239,68,68,0.35)"
-            : currentTask.status === "active"
-              ? `0 0 30px ${currentTask.color}20`
-              : "none",
+            ? "0 0 0 3px rgba(239,68,68,0.16), 0 28px 70px -34px rgba(239,68,68,0.55)"
+            : `0 26px 64px -34px ${currentTask.color}66`,
         }}
       >
         {currentTask.status === "active" && (

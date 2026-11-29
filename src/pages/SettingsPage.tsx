@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
+import PageHeader from "@/components/layout/PageHeader";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { loadTodayRoutine, resetRoutine } from "@/store/slices/routineSlice";
 import { setProgressiveLists, setSeriousMode } from "@/store/slices/uiSlice";
@@ -601,18 +602,15 @@ export default function SettingsPage() {
       : TIMEZONES;
 
   return (
-    <div className="max-w-2xl mx-auto space-y-4">
-      <div>
-        <h2 className="text-lg font-bold text-text flex items-center gap-2">
-          <Settings size={18} className="text-primary" />
-          Ayarlar
-        </h2>
-        <p className="text-xs text-text-muted">
-          Hesap, mentor, bildirim ve görünüm ayarların.
-        </p>
-      </div>
+    <div className="mx-auto max-w-2xl space-y-5 pt-2 lg:pt-8">
+      <PageHeader
+        eyebrow="Ayarlar"
+        title="Senin alanın."
+        icon={Settings}
+        description="Hesap, mentor, bildirim ve görünüm ayarların — hepsi tek yerde, sakin sakin."
+      />
 
-      <div className="p-4 rounded-xl bg-surface border border-border">
+      <div className="p-4 rounded-2xl bg-surface border border-border">
         <div className="flex items-center gap-2 text-sm font-medium text-text mb-3">
           <User size={16} className="text-primary" />
           Hesap
@@ -689,7 +687,7 @@ export default function SettingsPage() {
       </div>
 
       {/* Mentor / hesap verebilirlik ayarları */}
-      <div className="p-4 rounded-xl bg-surface border border-border space-y-4">
+      <div className="p-4 rounded-2xl bg-surface border border-border space-y-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2 text-sm font-medium text-text">
             <BrainCircuit size={16} className="text-primary" />
@@ -832,7 +830,7 @@ export default function SettingsPage() {
       </div>
 
       {/* Sesler */}
-      <div className="p-4 rounded-xl bg-surface border border-border space-y-3">
+      <div className="p-4 rounded-2xl bg-surface border border-border space-y-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2 text-sm font-medium text-text">
             <Volume2 size={16} className="text-primary" />
@@ -980,7 +978,7 @@ export default function SettingsPage() {
       </div>
 
       {/* Bildirimler */}
-      <div className="p-4 rounded-xl bg-surface border border-border">
+      <div className="p-4 rounded-2xl bg-surface border border-border">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2 text-sm font-medium text-text">
             {permission === "granted" ? (
@@ -1143,7 +1141,7 @@ export default function SettingsPage() {
         )}
       </div>
 
-      <div className="p-4 rounded-xl bg-surface border border-border">
+      <div className="p-4 rounded-2xl bg-surface border border-border">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2 text-sm font-medium text-text">
             <Palette size={16} className="text-primary" />
@@ -1223,7 +1221,7 @@ export default function SettingsPage() {
         </label>
       </div>
 
-      <div className="p-4 rounded-xl bg-surface border border-border">
+      <div className="p-4 rounded-2xl bg-surface border border-border">
         <div className="flex items-center gap-2 text-sm font-medium text-text">
           <Languages size={16} className="text-primary" />
           {t("settings.language")}
@@ -1252,7 +1250,7 @@ export default function SettingsPage() {
         </p>
       </div>
 
-      <div className="p-4 rounded-xl bg-surface border border-border">
+      <div className="p-4 rounded-2xl bg-surface border border-border">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2 text-sm font-medium text-text">
             <ListOrdered size={16} className="text-primary" />
@@ -1298,7 +1296,7 @@ export default function SettingsPage() {
         </label>
       </div>
 
-      <div className="p-4 rounded-xl bg-surface border border-border">
+      <div className="p-4 rounded-2xl bg-surface border border-border">
         <div className="flex items-center gap-2 text-sm font-medium text-text mb-1">
           <Timer size={16} className="text-primary" />
           Odak davranışı
@@ -1347,7 +1345,7 @@ export default function SettingsPage() {
         </label>
       </div>
 
-      <div className="p-4 rounded-xl bg-surface border border-border">
+      <div className="p-4 rounded-2xl bg-surface border border-border">
         <div className="flex items-center gap-2 text-sm font-medium text-text mb-1">
           <CalendarDays size={16} className="text-primary" />
           Takvim aboneliği
@@ -1392,7 +1390,7 @@ export default function SettingsPage() {
         )}
       </div>
 
-      <div className="p-4 rounded-xl bg-surface border border-border">
+      <div className="p-4 rounded-2xl bg-surface border border-border">
         <div className="flex items-center gap-2 text-sm font-medium text-text mb-1">
           <Link2 size={16} className="text-primary" />
           {t("share.title")}
@@ -1445,7 +1443,7 @@ export default function SettingsPage() {
         </p>
       </div>
 
-      <div className="p-4 rounded-xl bg-surface border border-border">
+      <div className="p-4 rounded-2xl bg-surface border border-border">
         <div className="flex items-center gap-2 text-sm font-medium text-text mb-1">
           <Share size={16} className="text-primary" />
           Webhook
@@ -1494,7 +1492,7 @@ export default function SettingsPage() {
         )}
       </div>
 
-      <div className="p-4 rounded-xl bg-surface border border-border">
+      <div className="p-4 rounded-2xl bg-surface border border-border">
         <div className="flex items-center gap-2 text-sm font-medium text-text mb-1">
           <Database size={16} className="text-primary" />
           Veri

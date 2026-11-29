@@ -7,7 +7,7 @@ import {
   signInWithPopup,
 } from "firebase/auth";
 import { auth, googleProvider, FIREBASE_CONFIGURED } from "@/services/firebase";
-import { Sparkles } from "lucide-react";
+import { Clock } from "lucide-react";
 
 function GoogleIcon() {
   return (
@@ -126,9 +126,14 @@ export default function LoginPage() {
       const idToken = await result.user.getIdToken();
       await loginWithGoogle(idToken);
     } catch (err) {
-      console.error("[Google] redirect baslatma hatasi:", err);
+      console.error("[Google] giriş hatası:", err);
       const code = (err as { code?: string })?.code;
-      if (code === "auth/unauthorized-domain") {
+      if (err instanceof TypeError) {
+        // Firebase girişi başarılı ama kendi API'miz kapalı (ERR_CONNECTION_REFUSED).
+        setError(
+          "Google hesabın doğrulandı ama sunucuya ulaşılamadı. API çalışmıyor: `npm run dev:server` ile 3001 portunu başlatıp tekrar dene.",
+        );
+      } else if (code === "auth/unauthorized-domain") {
         setError(
           "Netlify domain'i Firebase'de yetkili degil. Firebase Console → Authentication → Settings → Authorized domains'e adaptime.netlify.app ekleyin."
         );
@@ -145,17 +150,29 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-dvh bg-background px-4 flex flex-col overflow-y-auto">
-      <div className="w-full max-w-md m-auto py-8">
-        <div className="text-center mb-8">
-          <div className="w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center mx-auto mb-4">
-            <Sparkles size={32} className="text-primary" />
+    <div className="relative flex min-h-dvh items-center justify-center overflow-y-auto px-3 py-6 sm:px-6">
+      <div className="panel glow-edge animate-enter grid w-full max-w-5xl overflow-hidden lg:grid-cols-[1.04fr_1fr]">
+        <div className="p-6 sm:p-10">
+          <div className="mb-8 flex items-center gap-3">
+            <div className="flex size-11 items-center justify-center rounded-2xl bg-[linear-gradient(150deg,var(--primary),color-mix(in_oklab,var(--primary)_55%,var(--primary-bright)))] shadow-[0_16px_34px_-16px_var(--primary)]">
+              <Clock size={20} strokeWidth={2.2} className="text-primary-foreground" />
+            </div>
+            <div>
+              <p className="text-[17px] font-semibold tracking-tight text-text">
+                Adaptime
+              </p>
+              <p className="text-[11.5px] text-text-muted">
+                ADHD dostu rutin asistanı
+              </p>
+            </div>
           </div>
-          <h1 className="text-3xl font-bold text-text">Adaptime</h1>
-          <p className="text-text-muted mt-2">
-            Zamanını akıllıca yönet. ADHD dostu rutin asistanın.
+
+          <h1 className="text-[26px] font-semibold leading-tight tracking-tight text-text sm:text-[30px]">
+            {mode === "login" ? "Tekrar hoş geldin." : "Bugün başla."}
+          </h1>
+          <p className="mt-2 mb-7 text-[13.5px] leading-relaxed text-text-muted">
+            Planını kur, odağını koru, günü kapat. Fazlası yok.
           </p>
-        </div>
 
         {FIREBASE_CONFIGURED && (
           <div className="mb-4">
@@ -167,7 +184,7 @@ export default function LoginPage() {
               ) : (
                 <button
                   onClick={handleGoogleLogin}
-                  className="flex items-center justify-center gap-2 w-full py-3 rounded-xl bg-surface border border-border text-text font-medium transition-all hover:border-primary/40 hover:bg-surface-hover"
+                  className="ghost-btn w-full py-3.5 text-[13.5px] font-medium"
                 >
                   <GoogleIcon />
                   Google ile Giriş Yap
@@ -182,15 +199,15 @@ export default function LoginPage() {
           </div>
         )}
 
-        <div className="flex rounded-xl bg-surface border border-border p-1 mb-4">
+        <div className="mb-5 flex rounded-full border border-border/70 bg-surface/60 p-1">
           {(["login", "register"] as const).map((m) => (
             <button
               key={m}
               type="button"
               onClick={() => setMode(m)}
-              className={`flex-1 py-2 rounded-lg text-sm font-medium transition-all ${
+              className={`tap flex-1 py-2 rounded-full text-sm font-medium ${
                 mode === m
-                  ? "bg-primary text-white"
+                  ? "bg-[linear-gradient(135deg,var(--primary),color-mix(in_oklab,var(--primary)_76%,var(--primary-bright)))] text-primary-foreground shadow-[0_6px_18px_-10px_var(--primary)]"
                   : "text-text-muted hover:text-text"
               }`}
             >
@@ -201,7 +218,7 @@ export default function LoginPage() {
 
         <form
           onSubmit={handleSubmit}
-          className="bg-surface border border-border rounded-2xl p-6 space-y-4"
+          className="space-y-5"
         >
           {mode === "register" && (
             <div>
@@ -214,7 +231,7 @@ export default function LoginPage() {
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Ömer"
                 autoComplete="name"
-                className="w-full px-4 py-3 rounded-xl bg-background border border-border text-text focus:outline-none focus:ring-2 focus:ring-primary/50"
+                className="w-full px-4 py-3 rounded-2xl bg-background/60 border border-border/80 text-text transition-shadow focus:outline-none focus:ring-2 focus:ring-primary/40"
                 required
               />
             </div>
@@ -272,7 +289,7 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={isLoading || !FIREBASE_CONFIGURED}
-            className="w-full py-3 rounded-xl bg-primary hover:bg-primary-hover text-white font-medium transition-all disabled:opacity-50"
+            className="tap w-full rounded-2xl bg-[linear-gradient(135deg,var(--primary),color-mix(in_oklab,var(--primary)_74%,var(--primary-bright)))] py-3 font-semibold text-primary-foreground shadow-[0_14px_30px_-14px_var(--primary)] hover:brightness-105 disabled:opacity-50"
           >
             {isLoading
               ? "Giriş yapılıyor..."
@@ -287,6 +304,37 @@ export default function LoginPage() {
             </p>
           )}
         </form>
+        </div>
+
+        {/* Sağ vitrin — geniş ekranlarda sakin bir vaat */}
+        <div className="login-stage relative hidden lg:block">
+          <div className="relative z-10 flex h-full min-h-[600px] flex-col justify-between p-10 text-white">
+            <p className="text-[10.5px] font-semibold uppercase tracking-[0.24em] text-white/55">
+              Sakin · Net · Nazik
+            </p>
+            <div>
+              <h2 className="display text-white">
+                Günü değil,
+                <br />
+                ritmini kur.
+              </h2>
+              <p className="mt-4 max-w-xs text-[13.5px] leading-relaxed text-white/75">
+                Karmaşık panolar yok. Sadece bugün, sıradaki adım ve seni
+                yormayan bir akış.
+              </p>
+              <div className="mt-7 flex flex-wrap items-center gap-2">
+                {["Odak", "Rutin", "Günlük"].map((tag) => (
+                  <span
+                    key={tag}
+                    className="rounded-full border border-white/20 bg-white/12 px-3 py-1.5 text-[11.5px] font-medium text-white/90 backdrop-blur-sm"
+                  >
+                    {tag}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   );

@@ -147,8 +147,8 @@ export default function NowNextCard() {
         : `~${task.estimatedMinutes ?? 30} dk`;
 
   return (
-    <div className="rounded-xl border border-primary/30 bg-primary/5 p-3">
-      <div className="flex items-center gap-2 mb-1.5">
+    <div className="rounded-[1.5rem] border border-primary/25 bg-primary/[0.07] p-4 sm:p-5 shadow-[var(--shadow-soft)] backdrop-blur-xl animate-enter">
+      <div className="flex items-center gap-2 mb-2">
         <Sparkles size={13} className="text-primary" />
         <span className="text-[10px] font-semibold text-primary uppercase tracking-wide">
           Şimdi ne yapmalıyım?
@@ -249,7 +249,7 @@ export default function NowNextCard() {
             ) : (
               <button
                 onClick={() => setRitual(true)}
-                className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg bg-primary text-white text-xs font-medium hover:bg-primary/90 transition-colors"
+                className="tap flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-[linear-gradient(135deg,var(--primary),color-mix(in_oklab,var(--primary)_72%,var(--primary-bright)))] text-primary-foreground text-xs font-semibold shadow-[0_10px_24px_-12px_var(--primary)] hover:brightness-105"
               >
                 <Play size={13} />
                 Hemen başla
@@ -257,7 +257,7 @@ export default function NowNextCard() {
             )}
             <button
               onClick={() => dispatch(openEditModal(top.task.id))}
-              className="flex items-center gap-1 px-3 py-2 rounded-lg bg-surface border border-border text-text-muted hover:text-text text-xs transition-colors"
+              className="tap flex items-center gap-1 px-3 py-2.5 rounded-xl bg-surface/70 border border-border text-text-muted hover:text-text text-xs transition-colors"
             >
               Düzenle
               <ArrowRight size={12} />

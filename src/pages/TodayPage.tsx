@@ -21,6 +21,7 @@ import {
 } from "@/store/slices/uiSlice";
 import { loadAccountabilityState } from "@/store/slices/mentorSlice";
 import { useAuth } from "@/contexts/AuthContext";
+import { useTheme } from "@/contexts/ThemeContext";
 import { routineApi } from "@/services/api";
 import { refreshPushSubscription } from "@/services/push";
 import { useAccountabilityEngine } from "@/hooks/useAccountabilityEngine";
@@ -29,6 +30,7 @@ import { useNotificationAction } from "@/hooks/useNotificationAction";
 import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 import { useI18n } from "@/i18n";
 import OClock from "@/components/clock/OClock";
+import DigitalClock from "@/components/clock/DigitalClock";
 import TimelineView from "@/components/timeline/TimelineView";
 import FocusTimer from "@/components/timer/FocusTimer";
 import FocusRecoveryNotice from "@/components/timer/FocusRecoveryNotice";
@@ -71,9 +73,10 @@ import { isScheduled } from "@/types";
 import {
   BookOpen,
   BrainCircuit,
-  Calendar,
   ChartBar,
+  Clock,
   Focus,
+  House,
   LogOut,
   Moon,
   Search,
@@ -84,7 +87,7 @@ import {
 } from "lucide-react";
 
 const NAV: { page: PageName; labelKey: string; icon: typeof Sun }[] = [
-  { page: "today", labelKey: "nav.today", icon: Sun },
+  { page: "today", labelKey: "nav.today", icon: House },
   { page: "mentor", labelKey: "nav.mentor", icon: BrainCircuit },
   { page: "focus", labelKey: "nav.focus", icon: Timer },
   { page: "diary", labelKey: "nav.diary", icon: BookOpen },
@@ -113,6 +116,7 @@ function greeting(t: (key: "greeting.night" | "greeting.morning" | "greeting.day
 
 export default function TodayPage() {
   const { user, token, logout } = useAuth();
+  const { theme, toggle: toggleTheme } = useTheme();
   const { t } = useI18n();
   const dispatch = useAppDispatch();
   const viewMode = useAppSelector((state) => state.ui.viewMode);
@@ -391,75 +395,77 @@ export default function TodayPage() {
   };
 
   return (
-    <div className="min-h-screen bg-background">
-      <header className="sticky top-0 z-40 bg-background/80 backdrop-blur-xl border-b border-border">
-        <div className="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0 shrink-0">
-            <h1 className="text-lg font-bold text-text whitespace-nowrap">Adaptime</h1>
-            <div className="hidden lg:flex items-center gap-1.5 text-xs text-text-muted whitespace-nowrap">
-              <Calendar size={12} className="shrink-0" />
-              <span className="whitespace-nowrap">{dateStr}</span>
-            </div>
-          </div>
-                      <div className="flex items-center gap-1.5 min-w-0 justify-end">
-              <button
-                onClick={() => setSearchOpen(true)}
-                className="p-2 rounded-lg hover:bg-surface-hover text-text-muted hover:text-text transition-colors"
-                title={t("common.searchShortcut")}
-                aria-label={t("common.search")}
-              >
-                <Search size={16} />
-              </button>
-            <div className="hidden sm:flex items-center gap-1 rounded-xl bg-surface border border-border p-1 shrink-0">
-              {NAV.map(({ page: p, labelKey, icon: Icon }) => (
-                <button
-                  key={p}
-                  onClick={() => handlePage(p)}
-                  className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors ${
-                    page === p
-                      ? "bg-primary text-white"
-                      : "text-text-muted hover:text-text"
-                  }`}
-                >
-                  <Icon size={13} />
-                  {t(labelKey as Parameters<typeof t>[0])}
-                </button>
-              ))}
-            </div>
-            {user && (
-              <div className="flex items-center gap-2 shrink-0">
-                <Avatar user={user} size={32} />
-                <button
-                  onClick={handleLogout}
-                  className="p-2 rounded-lg hover:bg-surface-hover text-text-muted hover:text-text transition-colors"
-                  title={t("common.logout")}
-                >
-                  <LogOut size={16} />
-                </button>
-              </div>
-            )}
-          </div>
+    <div className="app-shell">
+      {/* Sol cam ray — masaüstünde yüzen dikey gezinme */}
+      <aside className="rail" aria-label="Ana gezinme">
+        <div className="rail-brand" aria-hidden="true">
+          <Clock size={20} strokeWidth={2.2} />
         </div>
-        {/* Mobile tab bar */}
-        <div className="sm:hidden max-w-4xl mx-auto px-2 pb-2 flex gap-0.5">
-          {NAV.map(({ page: p, labelKey, icon: Icon }) => (
-            <button
-              key={p}
-              onClick={() => handlePage(p)}
-              className={`flex-1 flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-lg text-[10px] font-medium transition-colors ${
-                page === p
-                  ? "bg-primary text-white"
-                  : "text-text-muted hover:text-text"
-              }`}
-            >
-              <Icon size={14} />
-              {t(labelKey as Parameters<typeof t>[0])}
-            </button>
-          ))}
+        {NAV.map(({ page: p, labelKey, icon: Icon }) => (
+          <button
+            key={p}
+            onClick={() => handlePage(p)}
+            data-active={page === p}
+            aria-current={page === p ? "page" : undefined}
+            className="rail-item tap"
+            title={t(labelKey as Parameters<typeof t>[0])}
+          >
+            <Icon size={18} />
+            <span>{t(labelKey as Parameters<typeof t>[0])}</span>
+          </button>
+        ))}
+        <div className="mt-auto flex flex-col items-center gap-1 pt-4">
+          <button
+            onClick={toggleTheme}
+            className="rail-item tap"
+            title="Açık / koyu tema"
+            aria-label="Temayı değiştir"
+          >
+            {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
+            <span>Tema</span>
+          </button>
+          {user && <Avatar user={user} size={36} />}
+          <button
+            onClick={handleLogout}
+            className="rail-item tap"
+            title={t("common.logout")}
+          >
+            <LogOut size={18} />
+            <span>{t("common.logout")}</span>
+          </button>
         </div>
-      </header>
+      </aside>
 
-      <main className="max-w-4xl mx-auto px-4 pt-6 pb-[calc(7rem+env(safe-area-inset-bottom))] sm:pb-10">
+      <div className="app-main">
+        {/* Mobil üst şerit */}
+        <header className="topbar">
+          <div className="rail-brand !mb-0 !size-10" aria-hidden="true">
+            <Clock size={18} strokeWidth={2.2} />
+          </div>
+          <div className="min-w-0">
+            <p className="text-[15px] font-semibold leading-tight tracking-tight text-text">
+              Adaptime
+            </p>
+            <p className="truncate text-[11px] text-text-muted">{dateStr}</p>
+          </div>
+          <button
+            onClick={() => setSearchOpen(true)}
+            className="tap ml-auto grid size-10 place-items-center rounded-full bg-surface text-text-muted hover:text-text"
+            aria-label={t("common.search")}
+          >
+            <Search size={17} />
+          </button>
+          <button
+            onClick={toggleTheme}
+            className="tap grid size-10 place-items-center rounded-full bg-surface text-text-muted hover:text-text"
+            aria-label="Temayı değiştir"
+          >
+            {theme === "dark" ? <Sun size={17} /> : <Moon size={17} />}
+          </button>
+          {user && <Avatar user={user} size={32} />}
+        </header>
+
+        <main className="mx-auto w-full max-w-4xl pt-2 pb-24 lg:pt-10 lg:pb-16">
         <div className="mb-3">
           <PwaHints />
         </div>
@@ -509,9 +515,9 @@ export default function TodayPage() {
         )}
 
         {page === "today" && simpleMode && (
-          <div className="max-w-2xl mx-auto pt-2 space-y-3">
+          <div className="w-full pt-2 space-y-4">
             <div className="flex items-center justify-between gap-2">
-              <p className="text-xs text-text-muted">
+              <p className="eyebrow">
                 {greeting(t as never)}
                 {user?.name ? `, ${user.name.split(" ")[0]}` : ""}
               </p>
@@ -534,15 +540,25 @@ export default function TodayPage() {
 
         {page === "today" && !simpleMode && (
           <>
-            <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+            <div className="mb-7 flex flex-wrap items-end justify-between gap-4 animate-enter">
               <div className="min-w-0">
-                <p className="text-xs text-text-muted">
+                <p className="eyebrow">
                   {greeting(t as never)}
-                  {user?.name ? `, ${user.name.split(" ")[0]}` : ""}
+                  {user?.name ? ` · ${user.name.split(" ")[0]}` : ""}
                 </p>
-                <h2 className="text-xl font-bold text-text">Bugünün planı</h2>
+                <h2 className="display mt-2 text-text">Bugünün planı</h2>
+                <p className="mt-2 text-[13px] text-text-muted">
+                  {
+                    tasks.filter(
+                      (x) => x.status !== "completed" && x.status !== "skipped",
+                    ).length
+                  }{" "}
+                  açık görev ·{" "}
+                  {tasks.filter((x) => x.status === "completed").length}{" "}
+                  tamamlandı
+                </p>
               </div>
-              <div className="flex items-center gap-2 flex-wrap">
+              <div className="flex flex-wrap items-center gap-2">
                 <DayEndTimeBadge />
                 <StreakBadge />
                 <ViewToggle />
@@ -551,14 +567,14 @@ export default function TodayPage() {
                     setSimpleMode(true);
                     localStorage.setItem("adaptime-simple", "1");
                   }}
-                  className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-surface border border-border text-xs text-text-muted hover:text-text transition-colors"
+                  className="chip tap"
                   title="Yalnızca şu anki görevi göster"
                 >
                   <Focus size={12} /> Sade mod
                 </button>
                 <button
                   onClick={() => setDayClosingOpen(true)}
-                  className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-surface border border-border text-xs text-text-muted hover:text-text transition-colors"
+                  className="chip tap"
                 >
                   <Moon size={12} /> Günü kapat
                 </button>
@@ -570,7 +586,7 @@ export default function TodayPage() {
             {isTodayView && <FocusRecoveryNotice />}
 
             {isTodayView && (
-              <div className="mt-3 space-y-2">
+              <div className="mt-4 space-y-3">
                 <QuickCapture />
                 <NowNextCard />
                 <FocusCompanion />
@@ -578,30 +594,13 @@ export default function TodayPage() {
             )}
 
             {isTodayView && tasks.length === 0 && (
-              <div className="mt-3 rounded-xl border border-dashed border-border bg-surface p-4 text-center">
-                <p className="text-xs text-text-muted">
+              <div className="soft-card mt-4 p-6 text-center">
+                <p className="text-sm text-text-muted">
                   Bugün henüz görev yok. Boş sayfa da bir başlangıç.
                 </p>
-                <button
-                  onClick={addSamplePlan}
-                  className="mt-2 px-3 py-1.5 rounded-lg bg-primary/10 border border-primary/30 text-primary text-xs font-medium hover:bg-primary/20 transition-colors"
-                >
+                <button onClick={addSamplePlan} className="chip mt-3 inline-flex">
                   Tek tıkla örnek plan
                 </button>
-              </div>
-            )}
-
-            {isTodayView && (
-              <div className="mt-3 space-y-2">
-                <MissedRepeats />
-                <CarryOver />
-              </div>
-            )}
-
-            {isTodayView && (
-              <div className="mt-3 grid grid-cols-1 gap-2">
-                <MentorCard />
-                <DiaryCard />
               </div>
             )}
 
@@ -611,15 +610,21 @@ export default function TodayPage() {
               </div>
             )}
 
-            {isTodayView && viewMode === "oclock" && (
-              <div className={`flex justify-center ${hasActiveTask ? "mt-8" : "mt-8"}`}>
-                <OClock />
+            {isTodayView && viewMode !== "timeline" && (
+              <div className="mt-8 animate-enter">
+                <div className="mb-2 flex items-center justify-between gap-3 px-1">
+                  <p className="section-label">Günün akışı</p>
+                  <span className="text-[11.5px] text-text-muted">
+                    {viewMode === "digital" ? "dijital saat" : "saat görünümü"}
+                  </span>
+                </div>
+                {viewMode === "digital" ? <DigitalClock /> : <OClock />}
               </div>
             )}
 
             {/* Takvim, yapılacaklar/planlı görevler listesinin hemen üstünde. */}
             <div
-              className={`w-full max-w-2xl mx-auto ${isTodayView && viewMode === "oclock" ? "mt-6" : "mt-3"}`}
+              className={`w-full ${isTodayView && viewMode !== "timeline" ? "mt-7" : "mt-4"}`}
             >
               <CalendarPanel />
 
@@ -628,11 +633,11 @@ export default function TodayPage() {
             </div>
 
             {!isTodayView && (
-              <div className="w-full max-w-2xl mx-auto mt-2 space-y-2">
+              <div className="w-full mt-3 space-y-3">
                 <DayPlanView />
                 <button
                   onClick={() => dispatch(setSelectedDate(getTodayString()))}
-                  className="w-full py-2 rounded-xl bg-surface border border-border text-xs text-text-muted hover:text-text transition-colors"
+                  className="chip tap w-full justify-center py-3"
                 >
                   Bugüne dön
                 </button>
@@ -640,8 +645,23 @@ export default function TodayPage() {
             )}
 
             {isTodayView && tasks.length > 0 && (
-              <div className={viewMode === "timeline" ? "mt-3" : "mt-3"}>
+              <div className="mt-5">
                 <TimelineView />
+              </div>
+            )}
+
+            {isTodayView && (
+              <div className="mt-5 space-y-3">
+                <MissedRepeats />
+                <CarryOver />
+              </div>
+            )}
+
+            {/* İkincil kartlar sayfanın sonunda: ana akışı bölmesin. */}
+            {isTodayView && (
+              <div className="mt-5 grid grid-cols-1 gap-3">
+                <MentorCard />
+                <DiaryCard />
               </div>
             )}
           </>
@@ -660,7 +680,24 @@ export default function TodayPage() {
           {page === "stats" && <StatsPage />}
           {page === "settings" && <SettingsPage />}
         </Suspense>
-      </main>
+        </main>
+
+        {/* Mobil alt gezinme: yüzen cam kapsül */}
+        <nav className="tabbar" aria-label="Ana gezinme">
+          {NAV.map(({ page: p, labelKey, icon: Icon }) => (
+            <button
+              key={p}
+              onClick={() => handlePage(p)}
+              data-active={page === p}
+              aria-current={page === p ? "page" : undefined}
+              className="tab-item tap"
+            >
+              <Icon size={18} />
+              <span>{t(labelKey as Parameters<typeof t>[0])}</span>
+            </button>
+          ))}
+        </nav>
+      </div>
 
       {page === "today" && <AddRoutineFAB />}
       <ConflictPrompt />

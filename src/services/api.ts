@@ -7,6 +7,8 @@ interface ApiOptions {
   method?: string;
   body?: unknown;
   token?: string;
+  /** Bu süre içinde yanıt gelmezse istek iptal edilir (ms). */
+  timeoutMs?: number;
 }
 
 /** HTTP durum kodunu taşıyan hata; 409 çakışması buna göre ele alınır. */
@@ -26,7 +28,7 @@ export async function apiFetch<T>(
   endpoint: string,
   options: ApiOptions = {},
 ): Promise<T> {
-  const { method = "GET", body, token } = options;
+  const { method = "GET", body, token, timeoutMs } = options;
 
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
@@ -36,14 +38,32 @@ export async function apiFetch<T>(
     headers["Authorization"] = `Bearer ${token}`;
   }
 
-  const res = await fetch(`${API_URL}${endpoint}`, {
-    method,
-    headers,
-    body: body ? JSON.stringify(body) : undefined,
-    // Durum sorguları tarayıcı önbelleğinden gelmesin; yeni mentor mesajı
-    // üretildiğinde ekran hemen güncellensin.
-    cache: method === "GET" ? "no-store" : undefined,
-  });
+  // Açılış ekranı sonsuza kadar "Yükleniyor"da kalmasın: istek zaman aşımına
+  // uğrarsa çağıran taraf önbellekteki veriyle devam eder.
+  const controller = timeoutMs ? new AbortController() : null;
+  const timer = controller
+    ? setTimeout(() => controller.abort(), timeoutMs)
+    : null;
+
+  let res: Response;
+  try {
+    res = await fetch(`${API_URL}${endpoint}`, {
+      method,
+      headers,
+      body: body ? JSON.stringify(body) : undefined,
+      signal: controller?.signal,
+      // Durum sorguları tarayıcı önbelleğinden gelmesin; yeni mentor mesajı
+      // üretildiğinde ekran hemen güncellensin.
+      cache: method === "GET" ? "no-store" : undefined,
+    });
+  } catch (error) {
+    if (controller?.signal.aborted) {
+      throw new ApiError("İstek zaman aşımına uğradı", 408);
+    }
+    throw error;
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
 
   if (!res.ok) {
     const error = await res.json().catch(() => ({ error: "API hatası" }));
@@ -67,10 +87,10 @@ export const authApi = {
       user: { id: string; email: string; name: string };
     }>("/api/auth/email", { method: "POST", body: data }),
 
-  getMe: (token: string) =>
+  getMe: (token: string, timeoutMs = 8000) =>
     apiFetch<{ id: string; email: string; name: string; avatar?: string }>(
       "/api/auth/me",
-      { token },
+      { token, timeoutMs },
     ),
 };
 

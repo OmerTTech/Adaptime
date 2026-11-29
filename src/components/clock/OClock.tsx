@@ -168,9 +168,24 @@ export default function OClock() {
   const getTaskForAngle = (angle: number) =>
     taskRanges.find((t) => isInRange(angle, t.a1, t.a2));
 
+  // Kadranın alt yarısında etiket varsa SVG'nin alt boşluğu kapatılamaz
+  // (yazılar saatin altındaki satıra değer); yoksa saat satırı kadrana
+  // yapışacak kadar yaklaşır.
+  const lowerLabels = placed.some(
+    (t) =>
+      t.showLabel &&
+      t.status !== "skipped" &&
+      normDeg(t.midAngle) > 120 &&
+      normDeg(t.midAngle) < 240,
+  );
+
   return (
     <div className="flex flex-col items-center">
-      <div className="relative w-full max-w-[330px] select-none sm:max-w-[440px]">
+      <div
+        className={`relative w-full max-w-[330px] select-none sm:max-w-[440px] ${
+          lowerLabels ? "-mb-2" : "-mb-12 sm:-mb-16"
+        }`}
+      >
         <svg viewBox="-70 -70 560 560" className="w-full h-auto">
           <circle
             cx={CX}
@@ -314,11 +329,10 @@ export default function OClock() {
 
       </div>
 
-      {/* Saatin ortası artık boş: akrep/yelkovan rahatça görünür.
-         Sayısal saat kadranın hemen altında durur; SVG'nin alt boşluğu
-         negatif üst boşlukla geri alınır, etiket halkası varsa da
-         üst üste binmez (etiketler SVG'nin en alt ~%5'inde bitiyor). */}
-      <p className="-mt-4 sm:-mt-6 flex items-baseline gap-1 tabular-nums leading-none">
+      {/* Sayısal saat kadranın hemen altında: SVG'nin alt boşluğu kadranın
+         kendi kutusundan negatif alt boşlukla geri alınıyor (yukarıdaki
+         `lowerLabels` kararı), aksi halde satır ~56-75px aşağıda kalıyordu. */}
+      <p className="flex items-baseline gap-1 tabular-nums leading-none">
         <span
           className="text-2xl sm:text-3xl font-semibold tracking-tight"
           style={{ color: "var(--text)" }}
@@ -388,13 +402,13 @@ export default function OClock() {
       )}
 
       {tasks.length === 0 && (
-        <p className="rounded-full bg-surface/60 px-3.5 py-1.5 text-[12px] text-text-muted">
+        <p className="mt-3 text-[12px] text-text-muted">
           Henüz görev eklenmedi · + ile bir tane ekle
         </p>
       )}
 
       {unscheduledCount > 0 && (
-        <p className="rounded-full bg-surface/50 px-3.5 py-1.5 text-[11.5px] text-text-muted">
+        <p className="mt-2.5 text-[11.5px] text-text-muted">
           {unscheduledCount} saatsiz görev · Yapılacaklar'da bekliyor
         </p>
       )}

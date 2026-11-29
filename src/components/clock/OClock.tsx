@@ -318,7 +318,10 @@ export default function OClock() {
          kadranın dışına, SVG'nin alt boşluğuna yazılıyor (iki görev aynı
          ana denk gelirse ikinci halka). Bu yüzden satır kadrana
          yapıştırılmıyor; alt boşluk yalnızca birkaç piksel geri alınıyor. */}
-      <p className="flex items-baseline gap-1 tabular-nums leading-none">
+      {/* Saat/dakika tam kadranın altında ortalı kalsın: saniye akışkan
+         genişliği yüzünden satırı 10px sola kaydırıyordu. Saniye satırın
+         dışında (absolute) duruyor, böylece ana rakamlar merkezde. */}
+      <p className="relative flex items-baseline justify-center tabular-nums leading-none">
         <span
           className="text-2xl sm:text-3xl font-semibold tracking-tight"
           style={{ color: "var(--text)" }}
@@ -330,7 +333,7 @@ export default function OClock() {
           })}
         </span>
         <span
-          className="text-xs sm:text-sm font-medium"
+          className="absolute left-full ml-1.5 text-xs sm:text-sm font-medium"
           style={{ color: "var(--text-muted)" }}
         >
           :{String(now.getSeconds()).padStart(2, "0")}

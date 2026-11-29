@@ -55,14 +55,15 @@ export default function DigitalClock() {
       <time
         dateTime={`${hh}:${mm}:${ss}`}
         aria-label={`Saat ${hh}:${mm}`}
-        className="mt-3 flex items-end justify-center gap-0.5 sm:gap-1"
+        className="relative mt-3 flex items-end justify-center gap-0.5 sm:gap-1"
       >
         <span className="digital-digits">{hh}</span>
         <span className="digital-colon" aria-hidden="true">
           :
         </span>
         <span className="digital-digits">{mm}</span>
-        <span className="digital-seconds">{ss}</span>
+        {/* Saniye satır genişliğine girmesin: rakamlar tam merkezde kalsın. */}
+        <span className="digital-seconds absolute left-full">{ss}</span>
       </time>
 
       <p className="mt-4 text-[12px] text-text-muted">

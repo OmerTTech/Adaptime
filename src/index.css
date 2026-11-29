@@ -699,9 +699,10 @@ html {
   scroll-behavior: smooth;
 }
 
-/* ---------- Cam yüzeyler ---------- */
-.bg-surface,
-.bg-card,
+/* ---------- Cam yüzeyler ----------
+   Küçük yüzeyler (`bg-surface` / `bg-card`) bilerek blur almıyor: sayfada
+   151 yerde geçiyorlar ve her biri ayrı bir blur katmanı olunca kaydırma
+   takılıyordu. Bulanıklığı arkalarındaki panel sağlar. */
 [data-slot="card"],
 [data-slot="dialog-content"],
 [data-slot="popover-content"] {
@@ -728,8 +729,6 @@ header {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  -webkit-backdrop-filter: blur(16px) saturate(150%);
-  backdrop-filter: blur(16px) saturate(150%);
   box-shadow: var(--glass-highlight), var(--shadow-soft);
   transition:
     transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),

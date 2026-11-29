@@ -14,6 +14,13 @@ export default function AmbientField() {
     if (!el) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
+    // Dokunmatik ekranda kaydırma tek tek değil ivmeli/parçalı gelir: aynı
+    // itki telefon da şekilleri fırlatıyordu. Parallax yalnız fare/izleme
+    // kullanılan geniş ekranlarda çalışır.
+    const finePointer = window.matchMedia(
+      "(hover: hover) and (pointer: fine)",
+    ).matches;
+
     const blobs = Array.from(
       el.querySelectorAll<HTMLElement>("[data-blob]"),
     );
@@ -67,6 +74,7 @@ export default function AmbientField() {
     };
 
     const onScroll = () => {
+      if (!finePointer) return;
       const y = window.scrollY;
       const delta = y - scrollPos;
       scrollPos = y;
@@ -77,7 +85,7 @@ export default function AmbientField() {
     const onType = (event: KeyboardEvent) => {
       if (event.metaKey || event.ctrlKey || event.altKey) return;
       if (event.key.length === 1 || event.key === "Backspace") {
-        typing = Math.min(22, typing + 5);
+        typing = Math.min(finePointer ? 22 : 8, typing + (finePointer ? 5 : 2));
         kick();
       }
     };

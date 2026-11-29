@@ -516,24 +516,32 @@ export default function TodayPage() {
 
         {page === "today" && simpleMode && (
           <div className="w-full pt-2 space-y-4">
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="eyebrow">
                 {greeting(t as never)}
                 {user?.name ? `, ${user.name.split(" ")[0]}` : ""}
               </p>
-              <button
-                onClick={() => {
-                  setSimpleMode(false);
-                  localStorage.setItem("adaptime-simple", "0");
-                }}
-                className="px-2.5 py-1.5 rounded-lg bg-surface border border-border text-[11px] text-text-muted hover:text-text"
-              >
-                Sade modu kapat
-              </button>
+              <div className="flex flex-wrap items-center gap-2">
+                <ViewToggle />
+                <button
+                  onClick={() => {
+                    setSimpleMode(false);
+                    localStorage.setItem("adaptime-simple", "0");
+                  }}
+                  className="px-2.5 py-1.5 rounded-lg bg-surface border border-border text-[11px] text-text-muted hover:text-text"
+                >
+                  Sade modu kapat
+                </button>
+              </div>
             </div>
             <NowNextCard />
+            {viewMode !== "timeline" && (
+              <div className="animate-enter">
+                {viewMode === "digital" ? <DigitalClock /> : <OClock />}
+              </div>
+            )}
             <p className="text-[11px] text-text-muted text-center">
-              Yalnızca şu anki görev ve tek “Başla” düğmesi görünür.
+              Şu anki görev, tek “Başla” düğmesi ve seçtiğin saat görünür.
             </p>
           </div>
         )}

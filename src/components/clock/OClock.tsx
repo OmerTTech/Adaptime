@@ -333,7 +333,7 @@ export default function OClock() {
           })}
         </span>
         <span
-          className="absolute left-full ml-1.5 text-xs sm:text-sm font-medium"
+          className="absolute bottom-0 left-full ml-1.5 text-xs sm:text-sm font-medium leading-none"
           style={{ color: "var(--text-muted)" }}
         >
           :{String(now.getSeconds()).padStart(2, "0")}

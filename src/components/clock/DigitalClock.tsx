@@ -63,7 +63,7 @@ export default function DigitalClock() {
         </span>
         <span className="digital-digits">{mm}</span>
         {/* Saniye satır genişliğine girmesin: rakamlar tam merkezde kalsın. */}
-        <span className="digital-seconds absolute left-full">{ss}</span>
+        <span className="digital-seconds absolute bottom-0 left-full">{ss}</span>
       </time>
 
       <p className="mt-4 text-[12px] text-text-muted">

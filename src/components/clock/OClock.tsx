@@ -169,7 +169,7 @@ export default function OClock() {
     taskRanges.find((t) => isInRange(angle, t.a1, t.a2));
 
   return (
-    <div className="flex flex-col items-center gap-4">
+    <div className="flex flex-col items-center">
       <div className="relative w-full max-w-[330px] select-none sm:max-w-[440px]">
         <svg viewBox="-70 -70 560 560" className="w-full h-auto">
           <circle
@@ -315,10 +315,12 @@ export default function OClock() {
       </div>
 
       {/* Saatin ortası artık boş: akrep/yelkovan rahatça görünür.
-         Sayısal saat kadranın altında sessiz bir satır olarak durur. */}
-      <p className="flex items-baseline gap-0.5 tabular-nums leading-none">
+         Sayısal saat kadranın hemen altında durur; SVG'nin alt boşluğu
+         negatif üst boşlukla geri alınır, etiket halkası varsa da
+         üst üste binmez (etiketler SVG'nin en alt ~%5'inde bitiyor). */}
+      <p className="-mt-4 sm:-mt-6 flex items-baseline gap-1 tabular-nums leading-none">
         <span
-          className="text-base font-semibold tracking-tight"
+          className="text-2xl sm:text-3xl font-semibold tracking-tight"
           style={{ color: "var(--text)" }}
         >
           {now.toLocaleTimeString("tr-TR", {
@@ -328,7 +330,7 @@ export default function OClock() {
           })}
         </span>
         <span
-          className="text-[11px] font-medium"
+          className="text-xs sm:text-sm font-medium"
           style={{ color: "var(--text-muted)" }}
         >
           :{String(now.getSeconds()).padStart(2, "0")}
@@ -336,7 +338,7 @@ export default function OClock() {
       </p>
 
       {tasks.length > 0 && (
-        <div className="flex flex-wrap justify-center gap-2 max-w-full">
+        <div className="mt-4 flex flex-wrap justify-center gap-2 max-w-full">
           {tasks.map((task) => (
             <div
               key={task.id}

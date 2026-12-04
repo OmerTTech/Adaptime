@@ -11,6 +11,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { routineApi } from "@/services/api";
 import { getTodayString } from "@/utils";
 import {
+  CalendarCheck,
   CalendarDays,
   ChevronDown,
   ChevronLeft,
@@ -218,6 +219,7 @@ export default function CalendarPanel() {
   const dayCount = dayTasks.filter(
     (t) => t.status !== "completed" && t.status !== "skipped",
   ).length;
+  const doneCount = dayTasks.filter((t) => t.status === "completed").length;
   const [ay, am] = anchor.split("-").map(Number);
 
   return (
@@ -267,41 +269,40 @@ export default function CalendarPanel() {
               ))}
             </div>
 
-            <div className="ml-auto flex items-center gap-1">
-              {view !== "year" && (
-                <button
-                  onClick={() => (view === "month" ? shiftMonth(-1) : shiftDay(-1))}
-                  className="p-1 rounded-lg text-text-muted hover:text-text hover:bg-surface-hover transition-colors"
-                  aria-label="Geri"
-                >
-                  <ChevronLeft size={14} />
-                </button>
-              )}
-              <button
-                onClick={goToday}
-                className="px-2 py-1 rounded-lg text-[11px] text-text-muted hover:text-text hover:bg-surface-hover transition-colors"
-              >
-                Bugün
-              </button>
-              {view !== "year" && (
-                <button
-                  onClick={() => (view === "month" ? shiftMonth(1) : shiftDay(1))}
-                  className="p-1 rounded-lg text-text-muted hover:text-text hover:bg-surface-hover transition-colors"
-                  aria-label="İleri"
-                >
-                  <ChevronRight size={14} />
-                </button>
-              )}
-            </div>
+            <button
+              onClick={goToday}
+              className="ml-auto flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-medium text-primary bg-primary/10 hover:bg-primary/18 transition-colors"
+              title="Bugünün tarihine dön"
+              aria-label="Bugünün tarihine dön"
+            >
+              <CalendarCheck size={12} />
+              Bugüne dön
+            </button>
           </div>
 
           {view === "month" && (
             <>
-              <div className="flex items-center justify-between text-[11px] text-text-muted px-0.5">
-                <span className="font-medium text-text">
+              <div className="flex items-center gap-1.5 text-[11px] text-text-muted px-0.5">
+                <button
+                  onClick={() => shiftMonth(-1)}
+                  className="p-1 rounded-lg hover:bg-surface-hover hover:text-text transition-colors"
+                  aria-label="Önceki ay"
+                  title="Önceki ay"
+                >
+                  <ChevronLeft size={14} />
+                </button>
+                <span className="font-medium text-text tabular-nums">
                   {MONTHS[am - 1]} {ay}
                 </span>
-                <span>{loading ? "…" : `${monthTotal} görev`}</span>
+                <button
+                  onClick={() => shiftMonth(1)}
+                  className="p-1 rounded-lg hover:bg-surface-hover hover:text-text transition-colors"
+                  aria-label="Sonraki ay"
+                  title="Sonraki ay"
+                >
+                  <ChevronRight size={14} />
+                </button>
+                <span className="ml-auto shrink-0">{loading ? "…" : `${monthTotal} görev`}</span>
               </div>
 
               <div className="grid grid-cols-7 gap-1 text-center">
@@ -368,16 +369,18 @@ export default function CalendarPanel() {
               <div className="flex items-center justify-between text-[11px] text-text-muted px-0.5">
                 <button
                   onClick={() => setYearAnchor((y) => y - 1)}
-                  className="p-1 rounded-lg hover:bg-surface-hover"
+                  className="p-1 rounded-lg hover:bg-surface-hover hover:text-text transition-colors"
                   aria-label="Önceki yıl"
+                  title="Önceki yıl"
                 >
                   <ChevronLeft size={14} />
                 </button>
-                <span className="font-medium text-text">{yearAnchor}</span>
+                <span className="font-medium text-text tabular-nums">{yearAnchor}</span>
                 <button
                   onClick={() => setYearAnchor((y) => y + 1)}
-                  className="p-1 rounded-lg hover:bg-surface-hover"
+                  className="p-1 rounded-lg hover:bg-surface-hover hover:text-text transition-colors"
                   aria-label="Sonraki yıl"
+                  title="Sonraki yıl"
                 >
                   <ChevronRight size={14} />
                 </button>
@@ -420,65 +423,94 @@ export default function CalendarPanel() {
           )}
 
           {view === "day" && (
-            <div className="rounded-2xl border border-border/60 bg-background/45 p-3">
-              <div className="flex items-center justify-between">
-                <span className="text-[12px] font-medium text-text">
-                  {longDate(selectedDate)}
+            <>
+              <div className="flex items-center gap-1.5 text-[11px] text-text-muted px-0.5">
+                <button
+                  onClick={() => shiftDay(-1)}
+                  className="p-1 rounded-lg hover:bg-surface-hover hover:text-text transition-colors"
+                  aria-label="Önceki gün"
+                  title="Önceki gün"
+                >
+                  <ChevronLeft size={14} />
+                </button>
+                <span className="font-medium text-text">{longDate(selectedDate)}</span>
+                <button
+                  onClick={() => shiftDay(1)}
+                  className="p-1 rounded-lg hover:bg-surface-hover hover:text-text transition-colors"
+                  aria-label="Sonraki gün"
+                  title="Sonraki gün"
+                >
+                  <ChevronRight size={14} />
+                </button>
+                <span className="ml-auto">
+                  {loading
+                    ? "…"
+                    : dayTasks.length === 0
+                      ? "görev yok"
+                      : `${doneCount}/${dayTasks.length} tamam`}
                 </span>
-                {loading && <Loader2 size={12} className="animate-spin text-text-muted" />}
               </div>
-              <p className="text-[10px] text-text-muted mt-0.5">
-                {dayTasks.length === 0
-                  ? "Bu gün için plan yok."
-                  : `${dayTasks.length} görev · ${dayTasks.filter((t) => t.status === "completed").length} tamamlandı`}
-              </p>
 
-              <div className="mt-1.5 space-y-1">
-                {(progressive ? dayTasks.slice(0, dayVisible) : dayTasks).map((task) => (
-                  <div key={task.id} className="flex items-center gap-2">
-                    <span
-                      className="w-1.5 h-1.5 rounded-full shrink-0"
-                      style={{ backgroundColor: task.color }}
-                    />
-                    <span
-                      className={`text-[11px] flex-1 min-w-0 truncate ${
-                        task.status === "completed"
-                          ? "text-text-muted line-through"
-                          : "text-text"
-                      }`}
-                    >
-                      {task.title}
-                    </span>
-                    {task.repeat && (
-                      <span className="text-[9px] px-1 rounded bg-primary/15 text-primary">
-                        tekrar
+              <div className="rounded-2xl border border-border/60 bg-background/45 p-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-[10px] uppercase tracking-wide text-text-muted">
+                    Günün görevleri
+                  </span>
+                  {loading && <Loader2 size={12} className="animate-spin text-text-muted" />}
+                </div>
+                <p className="text-[10px] text-text-muted mt-0.5">
+                  {dayTasks.length === 0
+                    ? "Bu gün için plan yok."
+                    : `${dayTasks.length} görev · ${doneCount} tamamlandı`}
+                </p>
+
+                <div className="mt-1.5 space-y-1">
+                  {(progressive ? dayTasks.slice(0, dayVisible) : dayTasks).map((task) => (
+                    <div key={task.id} className="flex items-center gap-2">
+                      <span
+                        className="w-1.5 h-1.5 rounded-full shrink-0"
+                        style={{ backgroundColor: task.color }}
+                      />
+                      <span
+                        className={`text-[11px] flex-1 min-w-0 truncate ${
+                          task.status === "completed"
+                            ? "text-text-muted line-through"
+                            : "text-text"
+                        }`}
+                      >
+                        {task.title}
                       </span>
-                    )}
-                    <span className="text-[10px] text-text-muted tabular-nums shrink-0">
-                      {task.startTime
-                        ? new Date(task.startTime).toLocaleTimeString("tr-TR", {
-                            hour: "2-digit",
-                            minute: "2-digit",
-                          })
-                        : task.estimatedMinutes
-                          ? `~${task.estimatedMinutes} dk`
-                          : "saatsiz"}
-                    </span>
-                  </div>
-                ))}
-                {progressive && dayTasks.length > dayVisible && (
-                  <button
-                    onClick={() => setDayVisible((v) => v + 5)}
-                    className="text-[10px] text-primary hover:underline"
-                  >
-                    +{Math.min(5, dayTasks.length - dayVisible)} görev daha
-                    {dayTasks.length - dayVisible > 5
-                      ? ` (${dayTasks.length - dayVisible} kaldı)`
-                      : ""}
-                  </button>
-                )}
+                      {task.repeat && (
+                        <span className="text-[9px] px-1 rounded bg-primary/15 text-primary">
+                          tekrar
+                        </span>
+                      )}
+                      <span className="text-[10px] text-text-muted tabular-nums shrink-0">
+                        {task.startTime
+                          ? new Date(task.startTime).toLocaleTimeString("tr-TR", {
+                              hour: "2-digit",
+                              minute: "2-digit",
+                            })
+                          : task.estimatedMinutes
+                            ? `~${task.estimatedMinutes} dk`
+                            : "saatsiz"}
+                      </span>
+                    </div>
+                  ))}
+                  {progressive && dayTasks.length > dayVisible && (
+                    <button
+                      onClick={() => setDayVisible((v) => v + 5)}
+                      className="text-[10px] text-primary hover:underline"
+                    >
+                      +{Math.min(5, dayTasks.length - dayVisible)} görev daha
+                      {dayTasks.length - dayVisible > 5
+                        ? ` (${dayTasks.length - dayVisible} kaldı)`
+                        : ""}
+                    </button>
+                  )}
+                </div>
               </div>
-            </div>
+            </>
           )}
         </div>
       )}

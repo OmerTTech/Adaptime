@@ -298,8 +298,8 @@ async function sendSummaries(
     if (tasks.length === 0) {
       await send(
         "morning",
-        "Günaydın — plan boş",
-        "Bugün için henüz görev yok. İlk görevi eklemek için bir dakika ayır.",
+        "Günaydın — bugün senin günün",
+        "Henüz plan yok; tek bir küçük görev eklemek günü başlatmaya yeter.",
       );
     } else {
       const firstThree = [...open]
@@ -554,8 +554,8 @@ export function startPushReminders() {
             const deepLink = `/?task=${encodeURIComponent(overrunId)}`;
             result.overdue += 1;
             await sendPushToUser(String(user._id), {
-              title: "Süre bitti",
-              body: `“${task.title}” ${humanDuration(late)} önce bitmişti, hâlâ açık görünüyor. Tamamlandı mı?`,
+              title: "Küçük bir kontrol",
+              body: `“${task.title}” için ayırdığın süre ${humanDuration(late)} önce doldu. Tamamlandı mı, yoksa 5 dakika daha mı?`,
               tag: key,
               url: deepLink,
               // Bildirimden çıkmadan karar ver: tamamla ya da 10 dk daha.

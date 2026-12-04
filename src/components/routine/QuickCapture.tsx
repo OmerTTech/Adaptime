@@ -47,8 +47,8 @@ export default function QuickCapture() {
               e.currentTarget.blur();
             }
           }}
-          placeholder="Aklıma geldi… yaz, Enter'a bas (kısayol: N)"
-          aria-label="Hızlı görev yakalama"
+          placeholder="Anında ekle… görev yaz, Enter'a bas (kısayol: N)"
+          aria-label="Anında görev ekle"
           className="flex-1 min-w-0 bg-transparent text-[13px] text-text placeholder:text-text-muted/80 focus:outline-none"
         />
         <button

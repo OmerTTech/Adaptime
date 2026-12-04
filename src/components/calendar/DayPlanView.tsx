@@ -15,13 +15,18 @@ import {
 import { Button } from "@/components/ui/button";
 import {
   CalendarClock,
+  CalendarDays,
   CheckCircle2,
+  CheckSquare,
   Copy,
+  ListChecks,
   Loader2,
   Plus,
   Repeat,
   Save,
+  Square,
   Trash2,
+  X,
 } from "lucide-react";
 
 interface DayTask {
@@ -94,12 +99,26 @@ export default function DayPlanView() {
   // 3.4 — sürükle-bırak: görevi başka bir saat dilimine bırak.
   const [draggingId, setDraggingId] = useState<string | null>(null);
   const [dragOverId, setDragOverId] = useState<string | null>(null);
+  // Toplu seçim: geçmiş/başka gündeki görevleri tek tek değil, hep birlikte taşı.
+  const [selectMode, setSelectMode] = useState(false);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [bulkMoving, setBulkMoving] = useState(false);
+  const [bulkMoveDate, setBulkMoveDate] = useState(getTodayString());
+  const [bulkMovingBusy, setBulkMovingBusy] = useState(false);
+  const todayKey = getTodayString();
 
   useEffect(() => {
     if (!flash) return;
     const timer = window.setTimeout(() => setFlash(null), 4000);
     return () => window.clearTimeout(timer);
   }, [flash]);
+
+  // Başka bir güne geçilince toplu seçim sıfırlanır; seçim eski günde kalmasın.
+  useEffect(() => {
+    setSelectMode(false);
+    setSelected(new Set());
+    setBulkMoving(false);
+  }, [selectedDate]);
 
   const load = useCallback(async () => {
     if (!token) return;
@@ -278,9 +297,10 @@ export default function DayPlanView() {
     setMoveDate(getTodayString());
   };
 
-  const confirmMove = async () => {
+  const confirmMove = async (targetDate?: string) => {
     if (!token || !moving) return;
-    if (moveDate === selectedDate) {
+    const target = targetDate ?? moveDate;
+    if (target === selectedDate) {
       setMoving(null);
       return;
     }
@@ -289,21 +309,21 @@ export default function DayPlanView() {
       await routineApi.taskUpdate(
         selectedDate,
         moving.id,
-        { date: moveDate },
+        { date: target },
         token,
       );
 
-      const label = new Date(`${moveDate}T12:00:00`).toLocaleDateString(
+      const label = new Date(`${target}T12:00:00`).toLocaleDateString(
         "tr-TR",
         { day: "numeric", month: "long" },
       );
       setFlash(
-        moveDate === getTodayString()
+        target === todayKey
           ? `“${moving.title}” bugünün planına taşındı.`
           : `“${moving.title}” ${label} gününe taşındı.`,
       );
 
-      if (moveDate === getTodayString()) {
+      if (target === todayKey) {
         dispatch(loadTodayRoutine(token));
       }
 
@@ -312,6 +332,63 @@ export default function DayPlanView() {
       dispatch(bumpDayRefresh());
     } finally {
       setMovingBusy(false);
+    }
+  };
+
+  /** Toplu seçimde yalnızca gerçek, henüz kapanmamış görevler taşınabilir. */
+  const canSelect = (task: DayTask) =>
+    !task.virtual && task.status !== "completed" && task.status !== "skipped";
+
+  const selectableTasks = tasks.filter(canSelect);
+
+  const toggleSelected = (id: string) =>
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+
+  const moveSelectedToDate = async (ids: string[], targetDate: string) => {
+    if (!token || ids.length === 0 || targetDate === selectedDate) return;
+    setBulkMovingBusy(true);
+    let moved = 0;
+    try {
+      // Sırayla taşı: aynı günün belgesine paralel yazmak yarışa girmesin.
+      for (const id of ids) {
+        try {
+          await routineApi.taskUpdate(selectedDate, id, { date: targetDate }, token);
+          moved += 1;
+        } catch {
+          /* tek görev başarısız olsa da diğerleri taşınsın */
+        }
+      }
+
+      const label = new Date(`${targetDate}T12:00:00`).toLocaleDateString(
+        "tr-TR",
+        { day: "numeric", month: "long" },
+      );
+      if (moved > 0) {
+        setFlash(
+          targetDate === todayKey
+            ? `${moved} görev bugünün planına taşındı.`
+            : `${moved} görev ${label} gününe taşındı.`,
+        );
+      } else {
+        setFlash("Görevler taşınamadı. Bağlantını kontrol edip tekrar dene.");
+      }
+
+      if (targetDate === todayKey) {
+        dispatch(loadTodayRoutine(token));
+      }
+
+      setBulkMoving(false);
+      setSelectMode(false);
+      setSelected(new Set());
+      await load();
+      dispatch(bumpDayRefresh());
+    } finally {
+      setBulkMovingBusy(false);
     }
   };
 
@@ -378,12 +455,17 @@ export default function DayPlanView() {
     list.map((task) => {
       const done = task.status === "completed";
       const confirming = confirmId === task.id;
+      const isSelected = selected.has(task.id);
+      const selectable = canSelect(task);
       return (
         <div
           key={task.id}
-          draggable={!task.virtual}
+          draggable={!task.virtual && !selectMode}
+          onClick={() => {
+            if (selectMode && selectable) toggleSelected(task.id);
+          }}
           onDragStart={(e) => {
-            if (task.virtual) return;
+            if (task.virtual || selectMode) return;
             e.dataTransfer.setData("text/plain", task.id);
             e.dataTransfer.effectAllowed = "move";
             setDraggingId(task.id);
@@ -393,7 +475,7 @@ export default function DayPlanView() {
             setDragOverId(null);
           }}
           onDragOver={(e) => {
-            if (!draggingId || !task.startTime) return;
+            if (!draggingId || !task.startTime || selectMode) return;
             e.preventDefault();
             e.dataTransfer.dropEffect = "move";
             setDragOverId(task.id);
@@ -409,25 +491,40 @@ export default function DayPlanView() {
             if (id && task.startTime) void moveToTime(id, task.startTime);
           }}
           className={`group flex items-center gap-2 rounded-lg bg-background/60 px-2 py-1.5 ${
-            task.startTime && !task.virtual ? "cursor-grab active:cursor-grabbing" : ""
-          } ${draggingId === task.id ? "opacity-40" : ""} ${
+            task.startTime && !task.virtual && !selectMode
+              ? "cursor-grab active:cursor-grabbing"
+              : ""
+          } ${selectMode && selectable ? "cursor-pointer" : ""} ${
+            draggingId === task.id ? "opacity-40" : ""
+          } ${
             dragOverId === task.id
               ? "ring-1 ring-primary bg-primary/10"
               : ""
+          } ${isSelected ? "ring-1 ring-primary bg-primary/10" : ""} ${
+            selectMode && !selectable ? "opacity-45" : ""
           }`}
         >
-          <button
-            onClick={() => toggle(task)}
-            disabled={task.virtual || busy === task.id}
-            className={`shrink-0 ${done ? "text-success" : "text-text-muted hover:text-text"} disabled:opacity-40`}
-            title={done ? "Geri al" : "Tamamlandı"}
-          >
-            {busy === task.id ? (
-              <Loader2 size={13} className="animate-spin" />
-            ) : (
-              <CheckCircle2 size={16} />
-            )}
-          </button>
+          {selectMode ? (
+            <span
+              className={`shrink-0 ${isSelected ? "text-primary" : "text-text-muted"}`}
+              title={selectable ? "Seç" : "Bu görev taşınamaz"}
+            >
+              {isSelected ? <CheckSquare size={15} /> : <Square size={15} />}
+            </span>
+          ) : (
+            <button
+              onClick={() => toggle(task)}
+              disabled={task.virtual || busy === task.id}
+              className={`shrink-0 ${done ? "text-success" : "text-text-muted hover:text-text"} disabled:opacity-40`}
+              title={done ? "Geri al" : "Tamamlandı"}
+            >
+              {busy === task.id ? (
+                <Loader2 size={13} className="animate-spin" />
+              ) : (
+                <CheckCircle2 size={16} />
+              )}
+            </button>
+          )}
           <span
             className="w-1.5 h-1.5 rounded-full shrink-0"
             style={{ backgroundColor: task.color }}
@@ -454,46 +551,49 @@ export default function DayPlanView() {
                 ? `~${task.estimatedMinutes} dk`
                 : "saatsiz"}
           </span>
-          {task.virtual ? (
-            <button
-              onClick={() => materialize(task)}
-              disabled={busy === task.id}
-              className="shrink-0 p-1 rounded-md text-primary hover:bg-primary/15 transition-colors"
-              title="Bu güne ekle"
-            >
-              <Plus size={12} />
-            </button>
-          ) : (
-            <>
-            <button
-              onClick={() => duplicate(task)}
-              disabled={busy === task.id}
-              className="shrink-0 p-1 rounded-md text-text-muted hover:text-text hover:bg-surface-hover transition-colors disabled:opacity-40"
-              title="Kopyala (yapılacak olarak eklenir)"
-            >
-              <Copy size={12} />
-            </button>
-            <button
-              onClick={() => openMove(task)}
-              className="shrink-0 p-1 rounded-md text-primary/80 hover:text-primary hover:bg-primary/10 transition-colors"
-              title="Başka güne taşı"
-            >
-              <CalendarClock size={12} />
-            </button>
-            <button
-              onClick={() => (confirming ? remove(task) : setConfirmId(task.id))}
-              onBlur={() => setConfirmId(null)}
-              className={`shrink-0 p-1 rounded-md transition-colors ${
-                confirming
-                  ? "bg-danger/20 text-danger"
-                  : "text-text-muted hover:text-danger hover:bg-danger/10"
-              }`}
-              title={confirming ? "Silmek için tekrar dokun" : "Sil"}
-            >
-              <Trash2 size={12} />
-            </button>
-            </>
-          )}
+          {!selectMode &&
+            (task.virtual ? (
+              <button
+                onClick={() => materialize(task)}
+                disabled={busy === task.id}
+                className="shrink-0 p-1 rounded-md text-primary hover:bg-primary/15 transition-colors"
+                title="Bu güne ekle"
+              >
+                <Plus size={12} />
+              </button>
+            ) : (
+              <>
+                <button
+                  onClick={() => duplicate(task)}
+                  disabled={busy === task.id}
+                  className="shrink-0 p-1 rounded-md text-text-muted hover:text-text hover:bg-surface-hover transition-colors disabled:opacity-40"
+                  title="Kopyala (yapılacak olarak eklenir)"
+                >
+                  <Copy size={12} />
+                </button>
+                <button
+                  onClick={() => openMove(task)}
+                  className="shrink-0 p-1 rounded-md text-primary/80 hover:text-primary hover:bg-primary/10 transition-colors"
+                  title="Başka güne taşı"
+                >
+                  <CalendarClock size={12} />
+                </button>
+                <button
+                  onClick={() =>
+                    confirming ? remove(task) : setConfirmId(task.id)
+                  }
+                  onBlur={() => setConfirmId(null)}
+                  className={`shrink-0 p-1 rounded-md transition-colors ${
+                    confirming
+                      ? "bg-danger/20 text-danger"
+                      : "text-text-muted hover:text-danger hover:bg-danger/10"
+                  }`}
+                  title={confirming ? "Silmek için tekrar dokun" : "Sil"}
+                >
+                  <Trash2 size={12} />
+                </button>
+              </>
+            ))}
         </div>
       );
     });
@@ -510,6 +610,94 @@ export default function DayPlanView() {
         </span>
       </div>
       <p className="text-sm font-semibold text-text mb-2.5">{heading(selectedDate)}</p>
+
+      {selectableTasks.length > 0 && (
+        <div className="flex items-center gap-1.5 mb-2">
+          <button
+            onClick={() => {
+              setSelectMode((v) => !v);
+              setSelected(new Set());
+            }}
+            className={`flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-medium transition-colors ${
+              selectMode
+                ? "bg-primary text-white"
+                : "bg-background border border-border text-text-muted hover:text-text"
+            }`}
+            title="Birden çok görevi birlikte taşı"
+          >
+            <ListChecks size={12} />
+            {selectMode ? "Seçim modu açık" : "Toplu seç"}
+          </button>
+          {selectMode && (
+            <>
+              <button
+                onClick={() =>
+                  setSelected(
+                    selected.size === selectableTasks.length
+                      ? new Set()
+                      : new Set(selectableTasks.map((t) => t.id)),
+                  )
+                }
+                className="px-2 py-1 rounded-lg text-[11px] text-text-muted hover:text-text bg-background border border-border"
+              >
+                {selected.size === selectableTasks.length
+                  ? "Seçimi temizle"
+                  : "Tümünü seç"}
+              </button>
+              <span className="ml-auto text-[10px] text-text-muted tabular-nums">
+                {selected.size} seçili
+              </span>
+            </>
+          )}
+        </div>
+      )}
+
+      {selectMode && (
+        <div className="flex items-center gap-1.5 mb-2">
+          <button
+            onClick={() =>
+              selected.size > 0 && void moveSelectedToDate([...selected], todayKey)
+            }
+            disabled={
+              selected.size === 0 || bulkMovingBusy || selectedDate === todayKey
+            }
+            className="flex-1 flex items-center justify-center gap-1 px-2 py-1.5 rounded-lg text-[11px] font-medium bg-primary text-white hover:bg-primary/90 disabled:opacity-40 disabled:pointer-events-none"
+            title={
+              selectedDate === todayKey
+                ? "Zaten bugündesin"
+                : "Seçili görevleri bugünün planına taşı"
+            }
+          >
+            {bulkMovingBusy ? (
+              <Loader2 size={12} className="animate-spin" />
+            ) : (
+              <CalendarDays size={12} />
+            )}
+            Bugüne taşı
+          </button>
+          <button
+            onClick={() => {
+              setBulkMoveDate(tomorrowKey());
+              setBulkMoving(true);
+            }}
+            disabled={selected.size === 0 || bulkMovingBusy}
+            className="flex-1 flex items-center justify-center gap-1 px-2 py-1.5 rounded-lg text-[11px] font-medium bg-background border border-border text-text-muted hover:text-text disabled:opacity-40 disabled:pointer-events-none"
+          >
+            <CalendarClock size={12} />
+            Başka güne
+          </button>
+          <button
+            onClick={() => {
+              setSelectMode(false);
+              setSelected(new Set());
+            }}
+            className="shrink-0 p-1.5 rounded-lg text-text-muted hover:text-text hover:bg-surface-hover"
+            title="Seçimi kapat"
+          >
+            <X size={12} />
+          </button>
+        </div>
+      )}
 
       {flash && (
         <p className="text-[11px] text-primary bg-primary/10 border border-primary/25 rounded-lg px-2 py-1.5 mb-2">
@@ -676,8 +864,9 @@ export default function DayPlanView() {
 
             <div className="grid grid-cols-2 gap-1.5">
               <button
-                onClick={() => setMoveDate(getTodayString())}
-                className={`py-1.5 rounded-lg text-xs font-medium transition-colors ${
+                onClick={() => void confirmMove(getTodayString())}
+                disabled={movingBusy}
+                className={`py-1.5 rounded-lg text-xs font-medium transition-colors disabled:opacity-50 ${
                   moveDate === getTodayString()
                     ? "bg-primary text-white"
                     : "bg-background border border-border text-text-muted hover:text-text"
@@ -686,8 +875,9 @@ export default function DayPlanView() {
                 Bugüne taşı
               </button>
               <button
-                onClick={() => setMoveDate(tomorrowKey())}
-                className={`py-1.5 rounded-lg text-xs font-medium transition-colors ${
+                onClick={() => void confirmMove(tomorrowKey())}
+                disabled={movingBusy}
+                className={`py-1.5 rounded-lg text-xs font-medium transition-colors disabled:opacity-50 ${
                   moveDate === tomorrowKey()
                     ? "bg-primary text-white"
                     : "bg-background border border-border text-text-muted hover:text-text"
@@ -707,13 +897,19 @@ export default function DayPlanView() {
                 onChange={(e) =>
                   setMoveDate(e.target.value || getTodayString())
                 }
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    void confirmMove();
+                  }
+                }}
                 className="w-full bg-background border border-border rounded-lg px-2 py-1.5 text-xs text-text focus:outline-none focus:border-primary"
               />
             </div>
 
             <div className="flex gap-2">
               <Button
-                onClick={confirmMove}
+                onClick={() => void confirmMove()}
                 disabled={movingBusy || moveDate === selectedDate}
                 className="flex-1 bg-primary text-white hover:bg-primary/90"
               >
@@ -733,6 +929,92 @@ export default function DayPlanView() {
                 className="border-border text-text-muted text-[11px]"
               >
                 Başlık / saat düzenle
+              </Button>
+            </div>
+          </DialogContent>
+        </Dialog>
+      )}
+
+      {bulkMoving && (
+        <Dialog open onOpenChange={() => setBulkMoving(false)}>
+          <DialogContent className="bg-surface border-border sm:max-w-xs">
+            <DialogHeader>
+              <DialogTitle className="text-text text-sm">
+                Seçili görevleri taşı
+              </DialogTitle>
+            </DialogHeader>
+
+            <p className="text-xs text-text-muted -mt-1">
+              {selected.size} görev seçili
+            </p>
+
+            <div className="grid grid-cols-2 gap-1.5">
+              <button
+                onClick={() => void moveSelectedToDate([...selected], todayKey)}
+                disabled={bulkMovingBusy || selected.size === 0}
+                className={`py-1.5 rounded-lg text-xs font-medium transition-colors disabled:opacity-50 ${
+                  bulkMoveDate === todayKey
+                    ? "bg-primary text-white"
+                    : "bg-background border border-border text-text-muted hover:text-text"
+                }`}
+              >
+                Bugüne taşı
+              </button>
+              <button
+                onClick={() =>
+                  void moveSelectedToDate([...selected], tomorrowKey())
+                }
+                disabled={bulkMovingBusy || selected.size === 0}
+                className={`py-1.5 rounded-lg text-xs font-medium transition-colors disabled:opacity-50 ${
+                  bulkMoveDate === tomorrowKey()
+                    ? "bg-primary text-white"
+                    : "bg-background border border-border text-text-muted hover:text-text"
+                }`}
+              >
+                Yarına taşı
+              </button>
+            </div>
+
+            <div>
+              <label className="text-[11px] text-text-muted block mb-1">
+                ya da başka bir gün
+              </label>
+              <input
+                type="date"
+                value={bulkMoveDate}
+                onChange={(e) => setBulkMoveDate(e.target.value || todayKey)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    void moveSelectedToDate([...selected], bulkMoveDate);
+                  }
+                }}
+                className="w-full bg-background border border-border rounded-lg px-2 py-1.5 text-xs text-text focus:outline-none focus:border-primary"
+              />
+            </div>
+
+            <div className="flex gap-2">
+              <Button
+                onClick={() => void moveSelectedToDate([...selected], bulkMoveDate)}
+                disabled={
+                  bulkMovingBusy ||
+                  selected.size === 0 ||
+                  bulkMoveDate === selectedDate
+                }
+                className="flex-1 bg-primary text-white hover:bg-primary/90"
+              >
+                {bulkMovingBusy ? (
+                  <Loader2 size={13} className="animate-spin" />
+                ) : (
+                  "Taşı"
+                )}
+              </Button>
+              <Button
+                variant="outline"
+                onClick={() => setBulkMoving(false)}
+                className="border-border text-text-muted text-[11px]"
+              >
+                Vazgeç
               </Button>
             </div>
           </DialogContent>

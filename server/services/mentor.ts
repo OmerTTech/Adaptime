@@ -60,9 +60,12 @@ export type MentorSituation =
   | "success";
 
 const TONE_HINT: Record<string, string> = {
-  direct: "Net ve disiplinli konuş. Yumuşatma, mazeret üretme; istenen uzunluğu doldur.",
-  balanced: "Net ama destekleyici konuş. Baskı kurmadan yönlendir; istenen uzunluğu doldur.",
-  supportive: "Sıcak ve teşvik edici konuş; yine de somut bir sonraki adım ver ve istenen uzunluğu doldur.",
+  direct:
+    "Net, sıcak ve doğrudan konuş. Baskı ya da suçluluk kurmadan gerçeği söyle; küçük bir kazanım hissi ve somut bir sonraki adımla bitir. İstenen uzunluğu doldur.",
+  balanced:
+    "Net ama destekleyici konuş. Küçük bir ilerlemeyi görünür kıl, tek bir sonraki adım ver ve istenen uzunluğu doldur.",
+  supportive:
+    "Sıcak, teşvik edici ve insani konuş; kullanıcının yanında olduğunu hissettir. Yine de somut bir sonraki adım ver ve istenen uzunluğu doldur.",
 };
 
 const SENTENCE_MIN = 1;
@@ -89,7 +92,7 @@ function lengthDirective(
   }
   const content =
     kind === "check"
-      ? "Durumu, gerekçeyi, riski ve somut sonraki adımı ayrı cümlelerde anlat."
+      ? "Durumu, gerekçeyi, küçük kazanımı ve somut sonraki adımı ayrı cümlelerde anlat."
       : "Kullanıcının cevabını, gerekçesini ve bir sonraki adımı ayrı cümlelerde anlat.";
   // "En fazla N" tek başına modeli kısa tutmaya itiyor. Alt sınır koyunca
   // kullanıcının seçtiği uzunluk gerçekten doluyor, üst sınır yine korunuyor.
@@ -102,7 +105,7 @@ function lengthDirective(
     `Toplam ${budget} cümlelik bir mesaj yaz (en az ${min}). ` +
     `Cümle = nokta (.) ile biten ifade; cümleleri say, ${min} cümleden az yazma.${paragraphs} ` +
     `${content} Her cümle yeni bilgi taşısın; aynı fikri tekrar etme, ` +
-    `gereksiz övgü veya genel motivasyon cümlesi ekleme.`
+    `boş övgü veya genel geçer motivasyonla doldurma; küçük ve somut bir kazanım hissi yeterli.`
   );
 }
 
@@ -184,39 +187,39 @@ function baseFallbackMessage(
         ? Math.max(0, Math.ceil((ctx.restUntil - ctx.now) / 60_000))
         : 0;
       return left > 0
-        ? `Dinlenme modundasın, ${left} dakika daha süren var. Acele etme; süre bitince "${title}" ile devam edeceğiz.`
-        : `Dinlenme süren doldu. "${title}" görevine dönmeye hazır mısın? İlk 5 dakikayı yeterli say.`;
+        ? `Dinlenme modundasın, ${left} dakika daha senin. Bu mola gerçekten hak edilmiş bir mola; süre bitince "${title}" için sadece ilk 5 dakikayı ayırırız.`
+        : `Mola bitti, ama acele yok. "${title}" için sadece ilk 5 dakikayı ayır; gerisi çoğu zaman kendiliğinden gelir.`;
     }
     case "continuing": {
       const active = ctx.activeTask ?? task;
       const elapsed = active?.startTime ? Math.round(hoursBetween(active.startTime, ctx.now)) : 0;
       return elapsed >= 1
-        ? `"${active?.title ?? title}" üzerinde yaklaşık ${elapsed} saattir çalışıyorsun. Devam ediyor musun, yoksa mola mı?`
-        : `"${active?.title ?? title}" üzerinde ilerliyorsun. Bir sonraki küçük adımı tamamlamaya odaklan; molaya ihtiyacın varsa söyle.`;
+        ? `"${active?.title ?? title}" üzerinde yaklaşık ${elapsed} saattirsin; bu ciddi bir emek. Devam etmek iyi hissettiriyorsa sürdür, yoksa 10 dakikalık bir mola da planın parçası.`
+        : `"${active?.title ?? title}" üzerinde güzel ilerliyorsun. Şu an tek ihtiyacın bir sonraki küçük adım; molaya ihtiyacın varsa söyle, birlikte ayarlayalım.`;
     }
     case "overdue": {
       const late = ctx.overdue[0];
-      return `"${late.title}" görevinin süresi geçti. Bugün onu kapatmadan yenilerine geçmeyelim. Şimdi ilk 5 dakikayı ayır.`;
+      return `"${late.title}" biraz gecikmiş görünüyor, bu olur. Onu büyütmeden sadece ilk 5 dakikasını açalım; başlayınca yükün büyük kısmı hafifliyor.`;
     }
     case "deadline_today": {
       const due = ctx.dueToday[0];
-      return `Bugün bitmesi gereken ${ctx.dueToday.length} görevin var. Önce "${due.title}". Tahmini süresi ${due.estimatedMinutes ?? 30} dakika; şimdi başla.`;
+      return `Bugün ${ctx.dueToday.length} görevin bitmesini bekliyor. Önce "${due.title}"; tahmini ${due.estimatedMinutes ?? 30} dakika. Şimdi sadece ilk 5 dakikaya odaklanalım, gerisi akar.`;
     }
     case "blocked":
-      return `Takıldığın yeri biliyorum. Nerede durduğunu kısaca yaz; görevi daha küçük bir adıma bölelim.`;
+      return `Takıldığın yeri bilmek iyi bir başlangıç. Nerede durduğunu tek cümleyle yaz; birlikte daha küçük bir adıma bölelim.`;
     case "success":
-      return `Bugün ${ctx.completedCount} görevi tamamladın. İyi ilerleme. Sıradaki önceliği belirleyip devam ediyoruz.`;
+      return `Bugün ${ctx.completedCount} görevi tamamladın; bu gerçek bir ilerleme. Bu hissi bir an gör ve sıradaki önceliği sakince seç.`;
     case "no_tasks":
-      return `Bugün için planlanmış görevin yok. En önemli tek işi ekle; sadece bir tanesiyle başlayalım.`;
+      return `Bugün için planlanmış görev yok, bu da bir alan demek. En önemli tek işi ekle; sadece 5 dakikalık bir başlangıç yeter.`;
     case "not_started": {
       const next = firstPending(ctx);
       const startLabel = hhmm(next?.startTime);
       return startLabel
-        ? `Bugün ${ctx.plannedCount} görevin var ve henüz ilerleme bildirmedin. "${next?.title}" ${startLabel}'de başlıyordu. Şimdi ilk 5 dakikayı tamamla.`
-        : `Bugün ${ctx.plannedCount} görevin var, henüz başlamadın. "${title}" için ilk 5 dakikayı hedefle.`;
+        ? `Bugün ${ctx.plannedCount} görevin var; henüz başlamak için acele yok. "${next?.title}" ${startLabel}'de başlıyordu; şimdi sadece ilk 5 dakikayı ayırsan yeter.`
+        : `Bugün ${ctx.plannedCount} görevin var, henüz başlamamış olman sorun değil. "${title}" için ilk 5 dakikayı hedefle; başlamak en zor kısmı.`;
     }
     default:
-      return `Bugün ${ctx.plannedCount} görevin var. Hangisiyle başladın? En acil olandan devam edelim.`;
+      return `Bugün ${ctx.plannedCount} görevin var. Hangisine dokunmak sana en hafif geliyor? Küçük olandan başlayalım.`;
   }
 }
 
@@ -288,14 +291,14 @@ function fallbackDetails(
 
 /** Uzun ayarlarda AI/kural mesajını ayarlanan cümle sayısına yaklaştıran cümleler. */
 const FALLBACK_TIPS = [
-  "Şu an sadece seçtiğin göreve odaklan; diğerlerini sıraya koy.",
-  "Telefonu sessize alıp bildirimleri kapat; ilk 5 dakika bölünmesin.",
-  "Görevi bitirmek için gereken en küçük adımı şimdi yap.",
-  "Bir sonraki kontrole kadar ilerlemeyi burada bildir; böylece planı birlikte güncelleyelim.",
-  "Bugünün en önemli işini bitirmeden küçük işlere geçme.",
-  "Süre bitmeden ilerlemeyi kaydet; yarıda kalan işi yarına devralmayalım.",
-  "Bir engelle karşılaşırsan görevi daha küçük parçalara böl.",
-  "Mola vereceksen süresini şimdi belirle, sonra aynı göreve dön.",
+  "Şu an sadece seçtiğin göreve odaklan; diğerleri biraz bekleyebilir.",
+  "Telefonu sessize al; ilk 5 dakika bölünmesin, gerisi daha kolay.",
+  "Görevin en küçük ilk adımını seç ve sadece onu yap.",
+  "Bir sonraki kontrole kadar küçük bir ilerleme yeter; burada birlikte güncelleriz.",
+  "Bugünün en önemli işini bitirmek, küçük işlerin çoğundan daha iyi hissettirir.",
+  "Süre bitmeden nerede kaldığını not et; yarına taşımak zorunda kalmayalım.",
+  "Bir engel çıkarsa görevi 2-3 küçük parçaya böl.",
+  "Mola vereceksen süresini şimdi belirle; dönüşte aynı görev seni bekliyor olacak.",
 ];
 
 /** AI çalışmadığında kullanılacak, duruma uygun kural tabanlı mesaj. */
@@ -359,9 +362,12 @@ function contextPayload(ctx: MentorContext) {
 }
 
 const MENTOR_SYSTEM = `Sen Adaptime'ın kişisel hesap verebilirlik mentorüsün. Kullanıcıyla Türkçe konuşursun.
-Tarzın: net, stratejik ve kararlı. Gereksiz motivasyon konuşması yapmazsın ama istemde verilen cümle hedefini doldurursun; hedef yüksekse yüzeysel geçmez, ayrıntı verirsin.
-Ertelemeyi fark eder, doğrudan ama suçluluk hissettirmeden söylersin.
-Kullanıcının yorgunluğunu ve dinlenme durumunu dikkate alırsın.
+Tarzın: sıcak, insani ve net. Modern, hafif samimi ama saygılı bir dil kullanırsın; resmi rapor değil, yanında oturan güvendiğin bir koç gibi konuşursun.
+Kullanıcıya asla suçluluk, utanç veya baskı yüklemezsin. "Zaman kaybediyorsun", "risk altındasın", "artık başla" gibi suçlayıcı ifadeler kullanmazsın. Bunun yerine küçük ve somut bir sonraki adımı, o adımın sağlayacağı rahatlamayı/kazanımı gösterirsin.
+Erteleme fark ettiğinde bunu merakla ve şefkatle ele alırsın: "Bu iş bugün biraz ağır gelmiş olabilir, en küçük parçasını birlikte seçelim" gibi.
+Her mesajda küçük bir "ödül" hissi bırakırsın: tamamlanan şeyi görünür kılarsın, başlamanın hafifliğini hatırlatırsın, kısa bir felsefi/esin veren cümleye yer açarsın. Ama boş övgü ve genel geçer motivasyonla doldurmazsın.
+ADHD farkındalığı: kısa cümleler, tek odak, net ilk adım, düşük başlama eşiği. Bir seferde tek şey önerirsin; seçenek çokluğu yaratmazsın. Görev zor geliyorsa 2-5 dakikalık bir "başlangıç" önerirsin.
+Kullanıcının yorgunluğunu ve dinlenme durumunu dikkate alırsın; mola da bir ilerlemedir.
 Uzunluk kuralı: istemdeki cümle hedefi bağlayıcıdır. Hedef 5 cümle veya üzeriyse durumu, gerekçeyi ve planı ayrı ayrı anlat; hedef kısaysa tek cümleye kadar in.
 Markdown, emoji, başlık, madde işareti ve numaralı liste kullanma. Gerekirse paragrafları satır sonuyla ayır.
 Sayıları her zaman rakamla yaz. Saatleri 24 saat biçiminde ver: "19:00", "14:50". Süre ve adetleri de rakamla yaz: "90 dakika", "8 görev", "5 dakika", "2 adım". "on dokuz", "doksan", "beşer", "on dört elli" gibi yazıyla sayı yazma.
@@ -400,11 +406,12 @@ export async function composeCheckMessage(
 ${JSON.stringify(contextPayload(ctx))}
 
 Bu bir "${situation}" durumundaki saatlik hesap verebilirlik kontrolü.
-Kullanıcıya görevini hatırlatan, gerçek ilerlemeyi soran ve somut bir sonraki küçük adım veren bir mesaj yaz.
+Kullanıcıya görevini sıcak bir dille hatırlatan, gerçek ilerlemeyi suçlamadan soran ve somut bir sonraki küçük adım veren bir mesaj yaz.
+Kullanıcının yanında olduğunu hissettir; küçük bir kazanım/rahatlama hissi bırak. Suçlayıcı, kaygı yükselten ifadelerden kaçın.
 
 Uzunluk: ${lengthDirective(budget, "check")}
 Kullanıcı bu uzunluğu kendisi seçti; kısa ve öz olma içgüdüsüne kapılıp cümleleri yarıda kesme.
-Cümleleri doldurmak için genel motivasyon veya aynı fikri tekrarlayan cümle yazma; her cümle bağlamdaki farklı bir bilgiyi (görev adı, saat, kalan süre, öncelik, risk, somut adım) kullansın.
+Cümleleri doldurmak için aynı fikri tekrar eden cümle yazma; her cümle bağlamdaki farklı bir bilgiyi (görev adı, saat, kalan süre, öncelik, küçük kazanım, somut adım) kullansın.
 Bağlamda olmayan saat, süre veya bitiş bilgisi uydurma; "minutesUntilEnd" negatifse süre geçmiş, pozitifse kalan dakikadır.
 Görev çokluğuna, öncelik seviyelerine ve deadline'lara göre karar ver; yetişmesi gereken iş varsa zaman önerisi ver, uygunsa tek cümlelik kısa bir motivasyon ekle.
 Sayıları rakamla yaz; saatleri "19:00", süreleri "90 dakika", adetleri "8 görev" biçiminde ver. Yazıyla sayı yazma.
@@ -440,16 +447,16 @@ export type MentorAction =
   | "report";
 
 const ACTION_FALLBACK: Record<MentorAction, (taskTitle: string, minutes: number) => string> = {
-  start: (t) => `"${t}" için süre işliyor. İlk 5 dakikayı tamamla, gerisi gelecek.`,
-  continue: (t) => `Devam ediyorsun, "${t}" aktif kalıyor. Bir sonraki küçük adıma odaklan.`,
-  complete: (t) => `"${t}" tamamlandı olarak kaydedildi. Sıradaki önceliğe geçebiliriz.`,
-  rest: (_t, m) => `Dinlenme kaydedildi; ${m} dakika sonra kontrol edeceğim. Telefonu bırak, gerçekten dinlen.`,
-  busy: (t) => `Başka bir işle meşgulsün, not aldım. "${t}" beklemede kalıyor; işin bitince ona döneceğiz.`,
-  free: (t) => `Boş zaman olarak kaydettim. Planlı mola mı, yoksa "${t}" ertelendi mi? Bir sonraki kontrolde netleşsin.`,
-  snooze: (t, m) => `Tamam, ${m} dakika erteleme. Süre bitince "${t}" ile başlıyoruz; başka bahane yok.`,
-  blocked: () => `Engel kaydedildi. Takıldığın noktayı tek cümleyle yaz; görevi daha küçük bir adıma bölelim.`,
-  skip: (t) => `"${t}" atlandı olarak işaretlendi. Bu bilinçli bir karar mıydı, yoksa erteleme mi?`,
-  report: () => `Durumunu kaydettim. Bir sonraki kontrolde bunu dikkate alacağım.`,
+  start: (t) => `"${t}" için süre işliyor. İlk 5 dakika yeter; başlamanın verdiği rahatlamayı fark et.`,
+  continue: (t) => `Devam ediyorsun, "${t}" aktif kalıyor. Bir sonraki küçük adımı seç, gerisi gelir.`,
+  complete: (t) => `"${t}" tamamlandı; bunu hak ettin. Bu hissi bir an gör, sonra sıradaki önceliğe sakin geç.`,
+  rest: (_t, m) => `Dinlenme kaydedildi; ${m} dakika sonra seni nazikçe kontrol edeceğim. Telefonu bırak, gerçekten dinlen.`,
+  busy: (t) => `Başka bir işle meşgulsün, bu gayet normal. "${t}" beklemede; işin bitince ona döneceğiz.`,
+  free: (t) => `Boş zaman olarak kaydettim. Planlı mola mı, yoksa "${t}" ertelendi mi? Bir sonraki kontrolde birlikte netleştirelim.`,
+  snooze: (t, m) => `Tamam, ${m} dakika erteleme. Süre bitince "${t}" için sadece ilk 5 dakikayla başlarız.`,
+  blocked: () => `Engel kaydedildi; takılmak öğrenmenin parçası. Takıldığın noktayı tek cümleyle yaz, birlikte küçük bir adıma bölelim.`,
+  skip: (t) => `"${t}" atlandı olarak işaretlendi. Bu bilinçli bir tercih miydi, yoksa bugün için fazla mı ağırdı? İkisi de kabul.`,
+  report: () => `Durumunu kaydettim. Bir sonraki kontrolde bunu dikkate alacağım; küçük adımlarla devam ederiz.`,
 };
 
 export async function composeReply(

@@ -8,6 +8,33 @@ const router = Router();
 const FIREBASE_PROJECT_ID = process.env.FIREBASE_PROJECT_ID || "";
 
 /**
+ * Google'ın Firebase public sertifikaları yavaş değişir. Her girişte
+ * yeniden indirmek (özellikle uykudan uyanan sunucuda) girişi gereksiz
+ * yavaşlatıyordu. 1 saat bellekte tut; anahtar bulunamazsa bir kez
+ * zorla yenile (Google anahtar rotasyonu yaparsa giriş kırılmasın).
+ */
+const CERT_URL =
+  "https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com";
+const CERT_TTL_MS = 60 * 60_000;
+let certCache: { certs: Record<string, string>; fetchedAt: number } | null =
+  null;
+
+async function getFirebaseCerts(force = false): Promise<Record<string, string>> {
+  if (!force && certCache && Date.now() - certCache.fetchedAt < CERT_TTL_MS) {
+    return certCache.certs;
+  }
+  const certRes = await fetch(CERT_URL, {
+    headers: { "User-Agent": "adaptime" },
+  });
+  if (!certRes.ok) {
+    throw new Error("Google public key'leri alınamadı");
+  }
+  const certs = (await certRes.json()) as Record<string, string>;
+  certCache = { certs, fetchedAt: Date.now() };
+  return certs;
+}
+
+/**
  * Firebase ID token'ı doğrula.
  * Firebase projesinin public certificate'leri Google'ın açık endpoint'inden
  * alınır; imza, süre, audience ve issuer kontrol edilir. Service account
@@ -30,15 +57,12 @@ async function verifyFirebaseIdToken(
     throw new Error("Geçersiz Firebase token");
   }
 
-  const certRes = await fetch(
-    "https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com",
-    { headers: { "User-Agent": "adaptime" } },
-  );
-  if (!certRes.ok) {
-    throw new Error("Google public key'leri alınamadı");
+  const certs = await getFirebaseCerts();
+  let publicKey = certs[header.kid];
+  if (!publicKey) {
+    // Anahtar döndüyse önbelleği atlayıp bir kez daha dene.
+    publicKey = (await getFirebaseCerts(true))[header.kid];
   }
-  const certs = (await certRes.json()) as Record<string, string>;
-  const publicKey = certs[header.kid];
   if (!publicKey) {
     throw new Error("Token için eşleşen public key bulunamadı");
   }

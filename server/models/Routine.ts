@@ -41,6 +41,8 @@ export interface ITaskBlock {
   flowExtensions: number;
   createdAtClient?: number;
   completedAt?: number;
+  /** Kullanıcının elle sıraladığı yapılacaklar listesindeki konum. */
+  sortOrder?: number;
   progress?: number;
   firstAction?: string;
   notes?: string;
@@ -115,6 +117,7 @@ const taskBlockSchema = new Schema<ITaskBlock>(
     flowExtensions: { type: Number, default: 0 },
     createdAtClient: { type: Number },
     completedAt: { type: Number },
+    sortOrder: { type: Number },
     progress: { type: Number, default: 0, min: 0, max: 100 },
     firstAction: { type: String },
     notes: { type: String },

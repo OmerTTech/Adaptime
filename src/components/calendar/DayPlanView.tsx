@@ -6,6 +6,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { routineApi } from "@/services/api";
 import { getRandomColor, getTodayString, timeToTimestamp } from "@/utils";
 import { PRIORITY_ORDER, type TaskPriority } from "@/types";
+import { useSortableTasks } from "@/hooks/useSortableTasks";
 import {
   Dialog,
   DialogContent,
@@ -19,6 +20,7 @@ import {
   CheckCircle2,
   CheckSquare,
   Copy,
+  GripVertical,
   ListChecks,
   Loader2,
   Plus,
@@ -39,6 +41,9 @@ interface DayTask {
   estimatedMinutes: number | null;
   repeat: string | null;
   priority?: string;
+  sortOrder?: number | null;
+  completedAt?: number | null;
+  createdAtClient?: number | null;
   sourceDate?: string;
   virtual: boolean;
 }
@@ -142,15 +147,53 @@ export default function DayPlanView() {
     .sort((a, b) => (a.startTime ?? 0) - (b.startTime ?? 0));
   const todos = tasks
     .filter((t) => !t.startTime)
-    // Tamamlananlar en altta; açık görevler öncelik sırasına göre.
+    // Tamamlananlar en altta; elle sıralama varsa o, yoksa öncelik sırası.
     .sort((a, b) => {
       const doneA = a.status === "completed" ? 1 : 0;
       const doneB = b.status === "completed" ? 1 : 0;
       if (doneA !== doneB) return doneA - doneB;
+      if (doneA === 1) return (b.completedAt ?? 0) - (a.completedAt ?? 0);
+
+      const oa = typeof a.sortOrder === "number" ? a.sortOrder : null;
+      const ob = typeof b.sortOrder === "number" ? b.sortOrder : null;
+      if (oa !== null && ob !== null && oa !== ob) return oa - ob;
+      if (oa !== null && ob === null) return -1;
+      if (oa === null && ob !== null) return 1;
+
       const pa = PRIORITY_ORDER[(a.priority as TaskPriority) ?? "medium"] ?? 2;
       const pb = PRIORITY_ORDER[(b.priority as TaskPriority) ?? "medium"] ?? 2;
-      return pa - pb;
+      if (pa !== pb) return pa - pb;
+      return (a.createdAtClient ?? 0) - (b.createdAtClient ?? 0);
     });
+
+  const reorderTodos = (ids: string[]) => {
+    if (!token || ids.length === 0) return;
+    // Yalnızca gerçek, açık görevlerin sırası kaydedilir.
+    const orderedIds = ids.filter((id) => {
+      const task = tasks.find((t) => t.id === id);
+      return Boolean(task) && !task!.virtual && task!.status !== "completed";
+    });
+    if (orderedIds.length === 0) return;
+    const index = new Map(orderedIds.map((id, i) => [id, i]));
+    // İstek giderken liste yerinde kalsın: sırayı hemen yerelde uygula.
+    setTasks((prev) =>
+      prev.map((task) =>
+        index.has(task.id)
+          ? { ...task, sortOrder: index.get(task.id)! }
+          : task,
+      ),
+    );
+    void routineApi.reorderTasks(selectedDate, orderedIds, token).catch(() => {
+      setFlash("Sıra kaydedilemedi. Bağlantını kontrol edip tekrar dene.");
+      void load();
+    });
+  };
+
+  const todoSort = useSortableTasks({
+    items: todos,
+    onReorder: reorderTodos,
+    disabled: selectMode,
+  });
 
   const toggle = async (task: DayTask) => {
     if (!token || task.virtual) return;
@@ -220,6 +263,16 @@ export default function DayPlanView() {
           progress: 0,
           delayCount: 0,
           createdAtClient: Date.now(),
+          ...(todos.some((t) => typeof t.sortOrder === "number")
+            ? {
+                sortOrder:
+                  Math.min(
+                    ...todos
+                      .filter((t) => typeof t.sortOrder === "number")
+                      .map((t) => t.sortOrder as number),
+                  ) - 1,
+              }
+            : {}),
           subtasks: [],
         },
         token,
@@ -451,16 +504,31 @@ export default function DayPlanView() {
     }
   };
 
-  const rows = (list: DayTask[]) =>
+  const rows = (
+    list: DayTask[],
+    sortable?: {
+      rowProps: typeof todoSort.rowProps;
+      handleProps: typeof todoSort.handleProps;
+      draggingId: string | null;
+    },
+  ) =>
     list.map((task) => {
       const done = task.status === "completed";
       const confirming = confirmId === task.id;
       const isSelected = selected.has(task.id);
       const selectable = canSelect(task);
+      const canSort =
+        Boolean(sortable) &&
+        !task.virtual &&
+        !task.startTime &&
+        !done &&
+        !selectMode;
+      const sortableRow = canSort ? sortable!.rowProps(task.id) : null;
       return (
         <div
           key={task.id}
-          draggable={!task.virtual && !selectMode}
+          {...(sortableRow ?? {})}
+          draggable={!task.virtual && !selectMode && Boolean(task.startTime)}
           onClick={() => {
             if (selectMode && selectable) toggleSelected(task.id);
           }}
@@ -494,8 +562,14 @@ export default function DayPlanView() {
             task.startTime && !task.virtual && !selectMode
               ? "cursor-grab active:cursor-grabbing"
               : ""
-          } ${selectMode && selectable ? "cursor-pointer" : ""} ${
+          } ${canSort ? "cursor-grab active:cursor-grabbing" : ""} ${
+            selectMode && selectable ? "cursor-pointer" : ""
+          } ${
             draggingId === task.id ? "opacity-40" : ""
+          } ${
+            sortable?.draggingId === task.id
+              ? "opacity-50 ring-1 ring-primary/40"
+              : ""
           } ${
             dragOverId === task.id
               ? "ring-1 ring-primary bg-primary/10"
@@ -504,6 +578,17 @@ export default function DayPlanView() {
             selectMode && !selectable ? "opacity-45" : ""
           }`}
         >
+          {canSort && (
+            <button
+              type="button"
+              {...sortable!.handleProps(task.id)}
+              className="-ml-1 shrink-0 cursor-grab touch-none rounded-md p-1 text-text-muted/40 transition-colors hover:bg-surface-hover hover:text-text active:cursor-grabbing"
+              title="Sırayı değiştir — sürükle veya 1 sn basılı tut"
+              aria-label="Görevin sırasını değiştir"
+            >
+              <GripVertical size={13} />
+            </button>
+          )}
           {selectMode ? (
             <span
               className={`shrink-0 ${isSelected ? "text-primary" : "text-text-muted"}`}
@@ -730,8 +815,13 @@ export default function DayPlanView() {
             <div>
               <p className="text-[10px] text-text-muted uppercase tracking-wide mb-1">
                 Yapılacaklar
+                <span className="ml-1 normal-case tracking-normal text-text-muted/70">
+                  — sıralamak için tutup sürükle
+                </span>
               </p>
-              <div className="space-y-1">{rows(todos)}</div>
+              <div className="space-y-1" ref={todoSort.containerRef}>
+                {rows(todoSort.orderedItems, todoSort)}
+              </div>
             </div>
           )}
         </div>

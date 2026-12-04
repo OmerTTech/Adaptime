@@ -255,6 +255,9 @@ export const routineApi = {
         priority: string;
         category: string;
         repeat: string | null;
+        sortOrder?: number | null;
+        completedAt?: number | null;
+        createdAtClient?: number | null;
         sourceDate?: string;
         subtaskCount?: number;
         virtual: boolean;
@@ -309,6 +312,13 @@ export const routineApi = {
       `/api/routines/${date}/task-update`,
       { method: "POST", body: { taskId, patch }, token },
     ),
+
+  reorderTasks: (date: string, ids: string[], token: string) =>
+    apiFetch<{ ok: boolean }>(`/api/routines/${date}/reorder`, {
+      method: "POST",
+      body: { ids },
+      token,
+    }),
 
   taskDuplicate: (date: string, taskId: string, token: string) =>
     apiFetch<{ ok: boolean }>(`/api/routines/${date}/task-duplicate`, {

@@ -978,6 +978,9 @@ router.get("/day-full", authMiddleware, async (req: AuthRequest, res) => {
           priority: t.priority ?? "medium",
           category: t.category ?? "work",
           repeat: t.repeat ?? null,
+          sortOrder: t.sortOrder ?? null,
+          completedAt: t.completedAt ?? null,
+          createdAtClient: t.createdAtClient ?? null,
           subtaskCount: (t.subtasks ?? []).length,
           virtual: false,
         })),
@@ -986,6 +989,33 @@ router.get("/day-full", authMiddleware, async (req: AuthRequest, res) => {
     });
   } catch (error) {
     console.error("Day full error:", error);
+    res.status(500).json({ error: "Sunucu hatası" });
+  }
+});
+
+// Yapılacaklar listesinin elle sıralanmış düzenini kaydet.
+router.post("/:date/reorder", authMiddleware, async (req: AuthRequest, res) => {
+  try {
+    const { date } = req.params;
+    const { ids } = req.body as { ids?: unknown };
+    if (!Array.isArray(ids) || ids.some((id) => typeof id !== "string")) {
+      return res.status(400).json({ error: "ids gerekli" });
+    }
+
+    const routine = await Routine.findOne({ userId: req.userId, date });
+    if (!routine) return res.status(404).json({ error: "Gün bulunamadı" });
+
+    const order = new Map((ids as string[]).map((id, index) => [id, index]));
+    (routine.tasks as ITaskBlock[]).forEach((task) => {
+      const index = order.get(String((task as { _id?: unknown })._id ?? ""));
+      if (index !== undefined) task.sortOrder = index;
+    });
+
+    routine.markModified("tasks");
+    await routine.save();
+    res.json({ ok: true });
+  } catch (error) {
+    console.error("Task reorder error:", error);
     res.status(500).json({ error: "Sunucu hatası" });
   }
 });
@@ -1041,6 +1071,8 @@ router.post("/:date/task-update", authMiddleware, async (req: AuthRequest, res) 
 
       const snapshot = plainTask(task);
       delete snapshot._id;
+      // Taşınan görev hedef günün elle sıralamasına karışmasın.
+      delete snapshot.sortOrder;
       // Taşınan görev yeni günde yeniden açılır: atlanmış görev "bekliyor" olur.
       snapshot.status = task.status === "completed" ? "completed" : "pending";
       snapshot.pausedDuration = 0;

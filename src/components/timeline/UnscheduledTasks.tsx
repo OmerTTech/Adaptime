@@ -5,6 +5,7 @@ import {
   completeTask,
   duplicateTask,
   removeTask,
+  reorderUnscheduled,
   updateTask,
   startTask,
   scheduleTask,
@@ -24,6 +25,7 @@ import {
   Clock,
   Copy,
   Crosshair,
+  GripVertical,
   Pencil,
   Play,
   Layers,
@@ -33,6 +35,7 @@ import {
   X,
 } from "lucide-react";
 import ConfirmDeleteButton from "@/components/ui/ConfirmDeleteButton";
+import { useSortableTasks } from "@/hooks/useSortableTasks";
 
 // ADHD dostu varsayılan: bir seferde yalnızca 3 görev gösterilir.
 const VISIBLE_LIMIT = 3;
@@ -142,7 +145,7 @@ export default function UnscheduledTasks({
   const progressive = useAppSelector((s) => s.ui.progressiveLists);
   // Ciddi mod: tüm görevler birden, rahatlatıcı metin yok.
   const seriousMode = useAppSelector((s) => s.ui.seriousMode);
-  // Açık görevler üstte (öncelik sırasına göre), tamamlananlar en altta.
+  // Açık görevler üstte; elle sıralama varsa ona göre, yoksa önceliğe göre.
   const unscheduled = tasks
     .filter((t) => !isScheduled(t) && t.status !== "skipped")
     .sort((a, b) => {
@@ -150,13 +153,19 @@ export default function UnscheduledTasks({
       const doneB = b.status === "completed" ? 1 : 0;
       if (doneA !== doneB) return doneA - doneB;
       if (doneA === 1) return (b.completedAt ?? 0) - (a.completedAt ?? 0);
+
+      // Kullanıcı sırayı elle değiştirdiyse öncelik yerine o sıra geçerli.
+      const oa = typeof a.sortOrder === "number" ? a.sortOrder : null;
+      const ob = typeof b.sortOrder === "number" ? b.sortOrder : null;
+      if (oa !== null && ob !== null && oa !== ob) return oa - ob;
+      if (oa !== null && ob === null) return -1;
+      if (oa === null && ob !== null) return 1;
+
       const pa = PRIORITY_ORDER[a.priority ?? "medium"];
       const pb = PRIORITY_ORDER[b.priority ?? "medium"];
       if (pa !== pb) return pa - pb;
       return (a.createdAtClient ?? 0) - (b.createdAtClient ?? 0);
     });
-
-  if (unscheduled.length === 0) return null;
 
   const focused = unscheduled.find((t) => t.id === focusId) ?? null;
   const shown = focused
@@ -164,6 +173,28 @@ export default function UnscheduledTasks({
     : progressive && !seriousMode
       ? unscheduled.slice(0, visibleCount)
       : unscheduled;
+
+  const openShown = shown.filter((t) => t.status !== "completed");
+  const completedShown = shown.filter((t) => t.status === "completed");
+
+  // Elle sıralama: görünen açık görevler taşınır; gizli olanların sırası korunur.
+  const sortable = useSortableTasks({
+    items: focused ? [] : openShown,
+    disabled: Boolean(focused),
+    onReorder: (ids) => {
+      const shownIds = new Set(ids);
+      const hidden = unscheduled
+        .filter((t) => t.status !== "completed" && !shownIds.has(t.id))
+        .map((t) => t.id);
+      dispatch(reorderUnscheduled({ ids: [...ids, ...hidden] }));
+    },
+  });
+
+  const displayList = focused
+    ? [focused]
+    : [...sortable.orderedItems, ...completedShown];
+
+  if (unscheduled.length === 0) return null;
 
   return (
     <div className="soft-card p-4">
@@ -209,21 +240,42 @@ export default function UnscheduledTasks({
         </div>
       )}
 
-      <div className="space-y-1">
-        {shown.map((task) => {
+      <div
+        ref={sortable.containerRef}
+        className={`space-y-1 ${sortable.draggingId ? "select-none" : ""}`}
+      >
+        {displayList.map((task) => {
           const completed = task.status === "completed";
           const subtasks = task.subtasks ?? [];
           const doneSubtasks = subtasks.filter((s) => s.done).length;
           const isOpen = expanded[task.id] !== false;
+          const sortableRow =
+            !completed && !focused ? sortable.rowProps(task.id) : null;
 
           return (
             <div
               key={task.id}
+              {...(sortableRow ?? {})}
               className={`rounded-lg transition-colors ${
                 completed ? "bg-surface-hover/30" : "hover:bg-surface-hover/50"
+              } ${
+                sortable.draggingId === task.id
+                  ? "opacity-50 ring-1 ring-primary/40"
+                  : ""
               }`}
             >
               <div className="group flex items-center gap-1.5 px-1 py-1.5">
+                {!completed && !focused && (
+                  <button
+                    type="button"
+                    {...sortable.handleProps(task.id)}
+                    className="-ml-0.5 shrink-0 cursor-grab touch-none rounded-lg p-1.5 text-text-muted/45 transition-colors hover:bg-surface-hover hover:text-text active:cursor-grabbing"
+                    title="Sırayı değiştir — sürükle veya 1 sn basılı tut"
+                    aria-label="Görevin sırasını değiştir"
+                  >
+                    <GripVertical size={15} />
+                  </button>
+                )}
                 <button
                   onClick={() => {
                     if (completed) {
@@ -572,7 +624,9 @@ export default function UnscheduledTasks({
       )}
 
       <p className="text-[10px] text-text-muted/60 mt-2">
-        Kalem simgesiyle bu göreve planlı bir saat verebilirsin.
+        Kalem simgesiyle bu göreve planlı bir saat verebilirsin. Sırayı
+        değiştirmek için sol kenardaki tutamaçtan çek ya da görevi 1 saniye
+        basılı tutup sürükle.
       </p>
     </div>
   );

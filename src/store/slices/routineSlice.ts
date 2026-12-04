@@ -35,6 +35,18 @@ function normalizeTaskDates(
     return task;
   });
 }
+
+/**
+ * Elle sıralama başladıysa yeni görevi listenin en üstüne koy.
+ * Böylece kademeli (3 görev) görünümde yeni görev görünür kalır.
+ */
+function topSortOrder(tasks: TaskBlock[]): number | undefined {
+  const orders = tasks
+    .filter((t) => !isScheduled(t) && typeof t.sortOrder === "number")
+    .map((t) => t.sortOrder as number);
+  return orders.length > 0 ? Math.min(...orders) - 1 : undefined;
+}
+
 import { routineApi } from "@/services/api";
 import {
   dequeueWrite,
@@ -421,6 +433,10 @@ const routineSlice = createSlice({
             }
           : {}),
       };
+      if (!scheduled) {
+        const top = topSortOrder(state.currentRoutine.tasks);
+        if (top !== undefined) task.sortOrder = top;
+      }
       state.currentRoutine.tasks.push(task);
       if (scheduled) {
         state.currentRoutine.tasks.sort((a, b) => {
@@ -487,6 +503,8 @@ const routineSlice = createSlice({
       delete copy.pausedAt;
       delete copy.completedAt;
       delete copy.carriedFrom;
+      const top = topSortOrder(routine.tasks);
+      if (top !== undefined) copy.sortOrder = top;
       routine.tasks.push(copy);
     },
     removeTask: (state, action: PayloadAction<string>) => {
@@ -555,6 +573,7 @@ const routineSlice = createSlice({
       );
       // Saatsiz (Yapılacaklar) görev olarak geri döner.
       const detachedId = generateId();
+      const detachedOrder = topSortOrder(routine.tasks);
       routine.tasks.push({
         id: detachedId,
         originId: detachedId,
@@ -567,6 +586,7 @@ const routineSlice = createSlice({
         priority: parent.priority ?? "medium",
         category: parent.category ?? "work",
         createdAtClient: Date.now(),
+        ...(detachedOrder !== undefined ? { sortOrder: detachedOrder } : {}),
         progress: 0,
         delayCount: 0,
         ...(sub.done ? { completedAt: sub.doneAt ?? Date.now() } : {}),
@@ -620,6 +640,18 @@ const routineSlice = createSlice({
           };
         }
       }
+    },
+    reorderUnscheduled: (
+      state,
+      action: PayloadAction<{ ids: string[] }>,
+    ) => {
+      startTodayIfStale(state);
+      const routine = state.currentRoutine;
+      if (!routine) return;
+      action.payload.ids.forEach((id, index) => {
+        const task = routine.tasks.find((t) => t.id === id);
+        if (task) task.sortOrder = index;
+      });
     },
     startTask: (state, action: PayloadAction<string>) => {
       startTodayIfStale(state);
@@ -959,6 +991,7 @@ export const renameSubtask = routineSlice.actions.renameSubtask;
 export const detachSubtask = routineSlice.actions.detachSubtask;
 export const moveTaskAsSubtask = routineSlice.actions.moveTaskAsSubtask;
 export const updateTask = routineSlice.actions.updateTask;
+export const reorderUnscheduled = routineSlice.actions.reorderUnscheduled;
 export const startTask = routineSlice.actions.startTask;
 export const adjustTaskEnd = routineSlice.actions.adjustTaskEnd;
 export const clearPendingConflict = routineSlice.actions.clearPendingConflict;

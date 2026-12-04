@@ -59,6 +59,8 @@ export interface TaskBlock {
   deadline?: number;
   createdAtClient?: number;
   completedAt?: number;
+  /** Kullanıcının elle sıraladığı yapılacaklar listesindeki konum. */
+  sortOrder?: number;
   progress?: number;
   firstAction?: string;
   notes?: string;

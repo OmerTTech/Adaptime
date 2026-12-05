@@ -85,8 +85,15 @@ export function useSortableTasks<T extends { id: string }>({
       let order: string[] | null = null;
       let active = false;
       let timer: number | undefined;
+      // Parmağın/farenin altında süzülen yarı şeffaf kopya.
+      let ghost: HTMLElement | null = null;
+      let ghostOffsetX = 0;
+      let ghostOffsetY = 0;
       const startX = event.clientX;
       const startY = event.clientY;
+      const rowEl = (event.target as HTMLElement | null)?.closest<HTMLElement>(
+        "[data-sortable-id]",
+      );
 
       const stop = () => {
         if (timer !== undefined) window.clearTimeout(timer);
@@ -98,6 +105,10 @@ export function useSortableTasks<T extends { id: string }>({
         window.removeEventListener("blur", stop);
         document.body.style.userSelect = "";
         document.body.style.cursor = "";
+        if (ghost) {
+          ghost.remove();
+          ghost = null;
+        }
         stopRef.current = null;
 
         if (active && order) {
@@ -133,6 +144,20 @@ export function useSortableTasks<T extends { id: string }>({
         document.body.style.cursor = "grabbing";
         window.addEventListener("touchmove", onTouchMove, { passive: false });
         navigator.vibrate?.(12);
+
+        // Satırın bir kopyasını gölgeyle birlikte imlecin altına al.
+        if (rowEl) {
+          const rect = rowEl.getBoundingClientRect();
+          ghost = rowEl.cloneNode(true) as HTMLElement;
+          ghost.classList.add("sortable-drag-ghost");
+          ghost.removeAttribute("data-sortable-id");
+          ghost.setAttribute("aria-hidden", "true");
+          ghost.style.width = `${rect.width}px`;
+          ghostOffsetX = startX - rect.left;
+          ghostOffsetY = startY - rect.top;
+          ghost.style.transform = `translate3d(${rect.left}px, ${rect.top}px, 0) scale(1.02)`;
+          document.body.appendChild(ghost);
+        }
       };
 
       const onMove = (moveEvent: globalThis.PointerEvent) => {
@@ -141,6 +166,10 @@ export function useSortableTasks<T extends { id: string }>({
           const dy = moveEvent.clientY - startY;
           if (Math.hypot(dx, dy) > CANCEL_MOVE_PX) stop();
           return;
+        }
+
+        if (ghost) {
+          ghost.style.transform = `translate3d(${moveEvent.clientX - ghostOffsetX}px, ${moveEvent.clientY - ghostOffsetY}px, 0) scale(1.02)`;
         }
 
         // Uzun listenin ucuna sürüklerken sayfa kendiliğinden kaysın.

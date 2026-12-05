@@ -1340,3 +1340,34 @@ header {
     transform: rotate(360deg);
   }
 }
+
+/* Elle sıralama: sürüklenen satırın imleci takip eden yarı şeffaf kopyası. */
+.sortable-drag-ghost {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 9999;
+  pointer-events: none;
+  border-radius: 0.75rem;
+  background: var(--surface-hover);
+  -webkit-backdrop-filter: blur(calc(var(--glass-blur) * 0.55));
+  backdrop-filter: blur(calc(var(--glass-blur) * 0.55));
+  box-shadow:
+    var(--shadow-lift),
+    0 0 0 1px var(--hairline);
+  opacity: 0.94;
+  overflow: hidden;
+  transform-origin: center;
+  will-change: transform;
+  animation: sortable-ghost-in 140ms ease-out;
+}
+
+.sortable-drag-ghost * {
+  pointer-events: none !important;
+}
+
+@keyframes sortable-ghost-in {
+  from {
+    opacity: 0;
+  }
+}

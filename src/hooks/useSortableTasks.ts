@@ -15,6 +15,9 @@ import type { KeyboardEvent, PointerEvent } from "react";
 const LONG_PRESS_MS = 1000;
 const CANCEL_MOVE_PX = 10;
 const AUTOSCROLL_EDGE_PX = 72;
+// Satırın ortadaki %50'si: doğrudan üzerine bırakınca yer değiştir.
+// Kenardaki %25'lik şeritler: araya ekle.
+const SWAP_EDGE_RATIO = 0.25;
 
 export interface SortableRowAttrs {
   "data-sortable-id": string;
@@ -192,12 +195,30 @@ export function useSortableTasks<T extends { id: string }>({
         const overId = row.dataset.sortableId;
         if (!overId || overId === id || !order) return;
 
+        const rect = row.getBoundingClientRect();
+        const ratio = rect.height
+          ? (moveEvent.clientY - rect.top) / rect.height
+          : 0.5;
+
+        // Görevin gövdesine gelince onunla yer değiştir.
+        if (ratio > SWAP_EDGE_RATIO && ratio < 1 - SWAP_EDGE_RATIO) {
+          const from = order.indexOf(id);
+          const to = order.indexOf(overId);
+          if (from === -1 || to === -1) return;
+          const next = [...order];
+          next[from] = overId;
+          next[to] = id;
+          order = next;
+          setDragOrder(next);
+          return;
+        }
+
+        // Kenara yaklaşınca araya ekle.
         const without = order.filter((itemId) => itemId !== id);
         const overIndex = without.indexOf(overId);
         if (overIndex === -1) return;
 
-        const rect = row.getBoundingClientRect();
-        const after = moveEvent.clientY > rect.top + rect.height / 2;
+        const after = ratio >= 1 - SWAP_EDGE_RATIO;
         without.splice(overIndex + (after ? 1 : 0), 0, id);
         order = without;
         setDragOrder([...without]);

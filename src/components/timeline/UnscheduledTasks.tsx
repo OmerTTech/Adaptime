@@ -624,9 +624,9 @@ export default function UnscheduledTasks({
       )}
 
       <p className="text-[10px] text-text-muted/60 mt-2">
-        Kalem simgesiyle bu göreve planlı bir saat verebilirsin. Sırayı
-        değiştirmek için sol kenardaki tutamaçtan çek ya da görevi 1 saniye
-        basılı tutup sürükle.
+        Kalem simgesiyle bu göreve planlı bir saat verebilirsin. Sıralamak için
+        tutamaçtan çek ya da 1 saniye basılı tut; başka bir görevin üzerine
+        bırakınca ikisi yer değiştirir.
       </p>
     </div>
   );

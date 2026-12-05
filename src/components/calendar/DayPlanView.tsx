@@ -816,7 +816,8 @@ export default function DayPlanView() {
               <p className="text-[10px] text-text-muted uppercase tracking-wide mb-1">
                 Yapılacaklar
                 <span className="ml-1 normal-case tracking-normal text-text-muted/70">
-                  — sıralamak için tutup sürükle
+                  — sıralamak için tutup sürükle, üzerine bırakınca yer
+                  değiştirir
                 </span>
               </p>
               <div className="space-y-1" ref={todoSort.containerRef}>

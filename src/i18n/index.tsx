@@ -36,7 +36,7 @@ const tr = {
   "greeting.evening": "İyi akşamlar",
   "settings.language": "Dil",
   "settings.languageHint":
-    "Arayüz dili anında değişir. Tarih ve saat biçimleri tarayıcı ayarına uyar.",
+    "Gezinme ve ortak etiketler çevrilir; bazı ekranlar şimdilik yalnızca Türkçe.",
   "settings.appearance": "Görünüm",
   "settings.palette": "Renk paketi",
   "settings.contrast": "Yüksek kontrast",
@@ -76,7 +76,7 @@ const az: Partial<Record<Key, string>> = {
   "greeting.evening": "Axşamın xeyir",
   "settings.language": "Dil",
   "settings.languageHint":
-    "İnterfeys dili dərhal dəyişir. Tarix və saat formatları brauzer ayarına uyğunlaşır.",
+    "Naviqasiya və ümumi etiketlər tərcümə olunur; bəzi ekranlar hələlik yalnız türkcədir.",
   "settings.appearance": "Görünüş",
   "settings.palette": "Rəng paketi",
   "settings.contrast": "Yüksək kontrast",
@@ -114,7 +114,7 @@ const en: Partial<Record<Key, string>> = {
   "greeting.evening": "Good evening",
   "settings.language": "Language",
   "settings.languageHint":
-    "The interface language changes instantly. Dates follow your browser locale.",
+    "Navigation and common labels are translated; some screens are still Turkish only.",
   "settings.appearance": "Appearance",
   "settings.palette": "Color pack",
   "settings.contrast": "High contrast",

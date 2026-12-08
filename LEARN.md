@@ -59,7 +59,7 @@ Bir güne ait: `id`, `date` (YYYY-MM-DD), `tasks`, `dayEndTime`, `streak`.
 
 ### Backend
 - `server/` ESM TypeScript, `tsx` ile çalıştırılır.
-- **`/api/auth`** — Google OAuth (`google-auth-library` ile ID token doğrulama) + demo girişi + `/me`.
+- **`/api/auth`** — Google girişi (Firebase ID token'ı, service account olmadan Firebase'in public key'leriyle doğrulanır) + demo girişi + `/me`.
 - **`/api/routines`** — CRUD, `/streak`, `/history` (route sırasına dikkat: catch-all `/:date` sonradır).
 - **`/api/generate-routine`** — Gemini destekli AI rutin önerisi (JWT korumalı).
 - Mongoose ile MongoDB; bağlantı yoksa **offline mod**: sunucu yine başlar, sağlık ucu `mongo: "disconnected"` döner.
@@ -84,7 +84,7 @@ Her motor bir `Impact` nesnesi döndürür ve `ImpactPreviewModal`, onay vermede
 - **`OClock`** — SVG analog saat. Görevler açısal yaylar; renk kodlu. Plansız görevler saatte görünmez (uyarı sayacı gösterilir).
 - **`TimelineView`** — Günün lineer zaman çizelgesi; başında **Yapılacaklar** paneli (plansız + tamamlanmamış).
 - **`FocusTimer`** — Aktif görev için gerçek süre hesaplaması; `startedAt`, `pausedAt`, `pausedDuration` ile 100% doğru `workedMs`.
-- **Modallar** — `PauseModal` (mola öncesi mod seçimi), `ImpactPreviewModal` (önizleme + onay), `FlowStateModal`, `EarlyFinishModal`. Hepsi `uiSlice` state'inden yönetilir.
+- **Modallar** — `PauseOptionsModal` (mola öncesi mod seçimi), `ImpactPreviewModal` (önizleme + onay), `FlowStateModal`, `EarlyFinishModal`. Hepsi `uiSlice` state'inden yönetilir.
 
 ## 6. İstatistik ve Streak
 
@@ -102,7 +102,7 @@ Her motor bir `Impact` nesnesi döndürür ve `ImpactPreviewModal`, onay vermede
 ## 8. Geliştirme Notları
 
 ### Paketler / mimari kararlar
-- `redux-persist` ile yerel veri devamı sağlanır; logout'ta `resetRoutine` tüm state'i sıfırlar (Redux iki kere calisir mı? — `resetRoutine` senkron reducer'dır, bir kez).
+- `redux-persist` ile yerel veri devamı sağlanır; logout'ta `resetRoutine` tüm state'i sıfırlar.
 - `AddTaskModal` iki mod sunar: **Hızlı** (plansız) ve **Planlı** (saat seçer). `EditTaskModal` aynı şekilde plansız görevi "Şimdi Zaman Ver" ile zamanlar.
 - AI önerisi `aiApi.generateRoutine(prompt, token)` — modal, üretilen planı kullanıcının seçimine sunar; onaylanan görevler `addTask` ile eklenir.
 
@@ -113,7 +113,6 @@ Her motor bir `Impact` nesnesi döndürür ve `ImpactPreviewModal`, onay vermede
 
 ## 9. Yapılacaklar (gelecek)
 - Çoklu gün öngörüsü (haftalık plan).
-- Görev sürükle-bırak ile yeniden zamanlama.
 - İstatistiklerde hedef / grafik detaylandırma.
-- Google OAuth'a refresh token entegrasyonu.
-- PWA / mobil ağırlıklı zamanlayıcı görünümü.
+- Günlük panelini mentor hafızasına daha çok bağlamak.
+- Arayüz metinlerinin tamamının üç dile çevrilmesi (şu an kabuk çevrili).

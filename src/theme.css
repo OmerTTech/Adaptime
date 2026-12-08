@@ -182,7 +182,7 @@
    kayboluyor, koyu temada açık renk yüzeyler kalıyordu. Bu bloklar cam
    tarifini yeniden kurar; palet yalnızca vurguyu ve ışığın tonunu değiştirir.
    Indigo zaten cam tema varsayılanı olduğu için dokunulmaz.
-   (liquid.css index.css'ten sonra yüklendiği için bu değerler kazanır.) */
+   (theme.css index.css'ten sonra yüklendiği için bu değerler kazanır.) */
 :root[data-palette]:not([data-palette="indigo"]) {
   --card: color-mix(in oklab, var(--primary) 4%, rgba(255, 252, 247, 0.72));
   --popover: color-mix(in oklab, var(--primary) 4%, rgba(252, 250, 246, 0.92));

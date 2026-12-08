@@ -1,435 +1,255 @@
-ADAPTİME — LINKEDIN PAYLAŞIM PLANI
+ADAPTİME — LINKEDIN PAYLAŞIMI
 
-Bu dosya düz metindir. LinkedIn gönderisine kopyalarken biçimlendirme
-kullanma; başlık, kalın, italik ve kod bloğu LinkedIn'de görünmez.
+Bu dosya düz metindir. LinkedIn'e kopyalarken biçimlendirme kullanma;
+kalın, italik ve kod bloğu LinkedIn'de görünmez.
 
-
-====================================================================
-1) PAYLAŞIM METNİ (TÜRKÇE, HAZIR KOPYALA)
-====================================================================
-
-Günümün en büyük sorunu tembellik değildi; saatlerin birbirine karışmasıydı.
-
-Bu yüzden kendim için Adaptime'ı yaptım: görevleri saat blokları hâlinde
-gösteren, günü analog bir saat üzerinde renklendiren ve "akış / mola /
-erken bitirme" gibi gerçek hayat durumlarını yöneten bir günlük planlama
-uygulaması.
-
-Klasik yapılacaklar listeleri bende hep aynı yerde tıkanıyordu: madde
-sayısı artıyor, öncelik hissi kayboluyor ve gün bitiyordu.
-
-Adaptime'da üç şeyi farklı kurdum:
-
-- Gün, maddelerden değil saat dilimlerinden oluşuyor. Neyin ne zaman
-  olduğunu görünce karar yükü azalıyor.
-- Akışa girince süre ekleyebiliyorsun; erken bitirince kalan zamanı
-  dinlenmeye veya sonraki göreve aktarabiliyorsun. Plan bozulmuyor,
-  sadece güncelleniyor.
-- Mentor desteği suçlamıyor. "Zaman kaybediyorsun" demek yerine en küçük
-  başlangıç adımını hatırlatıyor. Bu, benim gibi dikkatini toplamakta
-  zorlanan biri için oyunu değiştirdi.
-
-Son eklenen küçük ama hayat kurtaran detay: geçmiş bir güne dönüp
-görevleri tek tek değil, toplu seçip "Bugüne taşı" diyebilmek.
-
-Bu bir bitmiş ürün değil; kendi kullanımımdan doğan, hâlâ gelişen bir
-sistem. Ama artık günün sonunda "yine hiçbir şey yapamadım" hissi yerine
-"ne yaptığımı biliyorum" hissi kalıyor.
-
-Sen gününü saat bloklarıyla mı planlıyorsun, yoksa yapılacaklar
-listesiyle mi? Yorumlarda paylaş.
-
-#üretkenlik #zamanYönetimi #ADHD #kişiselGelişim #buildinpublic #yazılım
+Görseller hazır: `Linkedin/1.png` … `Linkedin/6.png`.
+Eski karusel promptları git geçmişinde (`162e5d6` öncesi) duruyor.
 
 
 ====================================================================
-2) İLK GÖRSEL (KAPAK) KONSEPTİ
+1) PAYLAŞIM METNİ — ENGLISH (kopyala)
 ====================================================================
 
-Amaç: Kaydırmayı durduran, uygulamanın kimliğini tek karede anlatan bir
-kapak. Ekran görüntüsü kalabalığı değil; ürün hissi + net bir cümle.
+My problem was never laziness. It was that my day had no shape.
 
-Kompozisyon:
-- Oran: 1200 x 1200 (LinkedIn kare paylaşımda en iyi performans) veya
-  1200 x 627. Kare önerilir.
-- Arka plan: koyu lacivert/siyah degrade, hafif mor-mavi ışık.
-- Sağ yarı: yakın plan analog saat kadranı. Kadranda 4-5 farklı renkte,
-  üst üste binmeyen görev yayları. Yayların uçları yumuşak parlasın.
-- Sol yarı: büyük ve tek satırlık başlık:
-  "Gününü saate göre değil, ritmine göre planla."
-- Alt satır: "Adaptime — ADHD dostu günlük planlama"
-- Sağ altta küçük: "Saat blokları · Akış · Mola · Mentor"
-- Metinleri görsel modele yazdırma. Türkçe karakterleri AI görselleri
-  sık bozuyor. Arka planı AI ile üret, yazıyı Canva veya Figma'da ekle.
-- Yazı tipi: Geist / Inter benzeri modern sans-serif. Başlık 64-76 pt,
-  alt satır 28-34 pt. Kontrast yüksek olsun.
+On calm days I did nothing. On busy days everything landed at once and I
+improvised. I never kept a to-do list. When I did, I didn't follow it —
+the list grew, the sense of priority disappeared, and the day was over.
 
-Neden bu konsept: İlk görselde ürünün "analog saat" imzası ve
-"ritmine göre planla" vaadi aynı karede görünüyor. Ekran görüntüsü
-ikinci slaytta gelince merak artıyor.
+So I built the thing I actually needed, for myself: Adaptime.
 
+Instead of rows on a list, tasks live on an analog clock as colored arcs,
+so I can see the whole day in one look. And when real life breaks the
+plan — I get into flow, I finish early, I take a longer break, a
+distraction shows up in the middle of a block — the day reshapes itself
+instead of dying. Nothing "breaks". It just updates.
 
-====================================================================
-3) KARUSEL GÖRSELLERİ — SLAYTLAR 2–6
-====================================================================
+The part that surprised me is the reminder. An AI mentor that notices
+when I stall and asks for the smallest possible first step instead of
+telling me I'm behind. Plus XP and levels — not to turn my day into a
+game, but because they turn "I have 40 free minutes" from scrolling time
+into progress time. Feeling that there are tasks waiting, and being
+rewarded for closing them, is what actually keeps me off the feed.
 
-Nasıl kullanılır: Önce "Ortak görsel dil" bloğunu, sonra ilgili slaytın
-bloğunu ChatGPT'ye yapıştır. Metni AI'ya yazdırma; yazıyı Canva veya
-Figma'da ekle. Tüm slaytlar 1200 x 1200 kare.
+Some honest history. Two ideas died before this one:
 
-ORTAK GÖRSEL DİL (her promptun başına ekle)
-- Oran: 1200 x 1200.
-- Zemin: koyu lacivert/siyah degrade; sol üstten mor, sağdan camgöbeği
-  ışık sızması. Yumuşak cam yüzeyler, ince hairline çizgiler, hafif gren.
-- Uygulama renkleri: mor #6d61d6, nane #74d3ac, amber #eec27e,
-  mercan #f28b8b, lila #a99cff.
-- Tipografi: Geist / Inter. Başlık 64-76 pt, alt satır 28-34 pt,
-  eyebrow 18-20 pt. Kontrast yüksek olsun.
-- Ortak altbilgi: sol altta küçük "Adaptime", sağ altta slayt numarası.
-- Metni görsel modele yazdırma; Türkçe karakterleri Canva/Figma'da ekle.
-- Tek odak: en fazla bir gerçek ekran görüntüsü kullan.
+- A circular routine clock where every hour had a color for a fixed daily
+  routine. Beautiful, and I never stuck to it.
+- A journal that turns daily notes into tasks and mentor reviews, and
+  exports the whole thing as one file to talk through with ChatGPT. The
+  journal panel exists in the app; it is still the thinnest part.
 
-SLAY 1 — KAPAK
-Bölüm 2'deki konsept aynen kullanılır. Ekran görüntüsü gerekmez.
+Adaptime is what was left when I merged four ideas into one place. Not
+all of them landed, but they finally live in one system instead of four
+half-finished repos.
 
-SLAY 2 — PROBLEM: "Liste uzuyor, gün kısalıyor."
-Amaç: İzleyicinin kendi gününü tanıması. Suçluluk değil, "bu bende de
-oluyor" hissi.
+And the uncomfortable part: most of the code was written by AI. I
+designed the problem, the flows, the wording and the edge cases, and I
+reviewed the result as a user, not as an engineer. I'm a student, I'm
+learning to actually read what I ship, and I'd rather say that out loud
+than pretend otherwise. What I did learn is that the hard part of
+building isn't typing — it's deciding what the product should refuse to
+do.
 
-Kompozisyon:
-- Sol %55: havada asılı, ince uzun bir yapılacaklar listesi. Satırlar
-  yazısız, boş yuvarlak çubuklar. İki tanesinin üstü mercan rengi ince
-  bir çizgiyle çizili. Liste üstten ve alttan kadraja taşsın; sonsuz
-  uzuyormuş hissi versin.
-- Sağ %45: aynı analog saatten bir parça, arka planda soluk ve
-  doygunluğu azaltılmış. Akrep/yelkovan geç bir saati göstersin; renkli
-  yaylar griye çalsın.
-- Işık: sol üstten soğuk mor, sağdan çok hafif camgöbeği. Liste
-  yüzeyinde mat kağıt dokusu.
-- Sol üst %40 metin için temiz kalsın.
+Not a finished product. Not a startup. Just a tool that made my own free
+time feel less wasted, shared in case it does the same for someone else.
 
-Metin (Canva/Figma):
-- Eyebrow: PROBLEM
-- Başlık: "Liste uzuyor,
-  gün kısalıyor."
-- Alt satır: "Madde sayısı artarken öncelik hissi kayboluyor."
-- Altbilgi: Adaptime · 02/06
+One question, honestly: at the end of a day, which one do you trust
+more — a to-do list or a clock?
 
-Ekran görüntüsü: Yok. Tamamen AI.
-Neden: Uzayan liste ile daralan gün aynı karede; izleyici kendi
-masasını görüyor. Ürün henüz gösterilmiyor, merak korunuyor.
-
-SLAY 3 — ÇÖZÜM: "Gün bir listeden değil, saat dilimlerinden oluşur."
-Amaç: Ürünün imzasını (analog saat + renkli bloklar) kanıtlamak.
-
-Kompozisyon:
-- Sağ %58: hafifçe eğik (-4°), boş ve şeffaf bir cam panel; kenarları
-  ince ışıklı. Panelin arkasında soluk eşmerkezli saat halkaları.
-- Panelin içi BOŞ bırakılsın; gerçek ekran görüntüsü sonradan buraya
-  yerleşecek. Panelin altında yumuşak gölge.
-- Panelin çevresinde küçük, kopuk yay parçaları: mercan, nane, amber,
-  lila. Uçları hafif parlasın.
-- Sol %42 metin için koyu ve sade kalsın.
-- Işık: panelin arkasından mor-camgöbeği hale.
-
-Metin (Canva/Figma):
-- Eyebrow: ÇÖZÜM
-- Başlık: "Gün bir listeden değil,
-  saat dilimlerinden oluşur."
-- Alt satır: "Neyin ne zaman olduğunu görünce karar yükü azalıyor."
-- Altbilgi: Adaptime · 03/06
-
-Ekran görüntüsü: Bugün sayfası, analog saat + zaman çizelgesi (Bölüm 4,
-çekim 1). Cam panelin perspektifine uydurup içine yerleştir.
-Neden: İlk gerçek ürün karesi burada geliyor; soyut vaat somut ekrana
-dönüşüyor.
-
-SLAY 4 — AKIŞ & MOLA: "Plan bozulmaz, güncellenir."
-Amaç: Ürünün en farklılaştırıcı davranışını tek karede göstermek.
-
-Kompozisyon:
-- Sağ %60: yakın plan analog kadran. Bir yay amber renkte uzuyor ve
-  ucunda 3-4 küçük ışıklı çentik var; başka bir yay kısalıyor, kalan
-  kısmı nane rengi yumuşak bir dinlenme yayına dönüşüyor.
-- Yay geçişlerinde ışık izi; kadranın camında hafif yansıma.
-- Sol %40 metin için sade.
-- Sağ alt köşede, kadranın üstüne binen küçük ve BOŞ bir cam kart;
-  gerçek Flow ekran görüntüsü sonradan buraya gelecek.
-- Işık: soldan amber, sağdan nane.
-
-Metin (Canva/Figma):
-- Eyebrow: AKIŞ & MOLA
-- Başlık: "Akışa girince süre ekle.
-  Erken bitirince kalan zamanı dinlenmeye aktar."
-- Alt satır: "Plan bozulmaz; sadece güncellenir."
-- Altbilgi: Adaptime · 04/06
-
-Ekran görüntüsü: Flow penceresi (+30 dk seçili, "Kes / Kaydır /
-Dengele" görünür) veya Erken Bitiş penceresi ("Dinlenmeye Ekle").
-Küçük cam kartın içine kırpılmış olarak yerleştir (Bölüm 4, çekim 2).
-Neden: "Akış" ve "mola" soyut kavramlar değil; ürünün gerçek
-düğmeleriyle görünüyor.
-
-SLAY 5 — MENTOR: "Suçlamayan, ilk 5 dakikayı hatırlatan mentor."
-Amaç: Ürünün duygusal farkını göstermek. Kullanıcıyı utandırmayan ton.
-
-Kompozisyon:
-- Sağ %55: sıcak amber ışıklı, yumuşak kenarlı BOŞ bir cam konuşma
-  balonu; içine gerçek mesaj kartı sonradan yerleşecek.
-- Balonun arkasında soluk bir saat halkası; çevresinde birkaç küçük
-  ışık zerresi. Sert grafik değil, yumuşak ve sıcak bir his.
-- Sol %45 metin için koyu ve sade.
-- Işık: sağ üstten amber, dipte hafif mor.
-
-Metin (Canva/Figma):
-- Eyebrow: MENTOR
-- Başlık: "Suçlamayan,
-  sadece ilk 5 dakikayı hatırlatan mentor."
-- Alt satır: "“Zaman kaybediyorsun” demek yerine en küçük başlangıç
-  adımını gösterir."
-- Altbilgi: Adaptime · 05/06
-
-Ekran görüntüsü: AI Mentor mesaj kartı (Bölüm 4, çekim 3). Balonun içine
-kart olarak yerleştir. Mesajda "ilk 5 dakika" ifadesi geçsin.
-Neden: ADHD dostu ton, ekran görüntüsündeki gerçek cümleyle kanıtlanıyor.
-
-SLAY 6 — CTA: "Sen hangi taraftasın?"
-Amaç: Yorum almaya yönelik son kare. Ürünü tekrar göstermeden karar
-sorusu sordurmak.
-
-Kompozisyon:
-- Üst %35: koyu, sade metin alanı.
-- Alt %65: dikey ikiye bölünmüş sahne. Sol yarı: gri, dağınık, yazısız
-  liste çubukları; iki tanesi çizili. Sağ yarı: canlı renkli analog
-  kadran (kapaktaki açı ve ışıkla aynı). Ortada ince, parlayan dikey
-  çizgi.
-- Sol tarafın doygunluğu düşük; sağ taraf canlı.
-- Metin üstte kalsın; görselin üzerine binmesin.
-
-Metin (Canva/Figma):
-- Eyebrow: SIRA SENDE
-- Başlık: "Sen hangi taraftasın:
-  saat blokları mı, yapılacaklar listesi mi?"
-- Alt satır: "Yorumlarda söyle. Adaptime — ADHD dostu günlük planlama."
-- Altbilgi: Adaptime · 06/06
-
-Ekran görüntüsü: Opsiyonel. Sağ yarıya Bugün sayfasından kare kadran
-kırpması konabilir; alternatif olarak tamamen AI görsel kullanılır.
-Neden: Son kare satış değil, sohbet açıyor; yorumlar algoritmayı
-besliyor.
-
-ÖNERİ B — ÖNCE / SONRA (SLAY 6'NIN ALTERNATİFİ)
-SLAY 6 ile aynı kompozisyon. Alttaki tek cümle:
-"Aynı gün. Farklı bir zihinsel yük."
-Sol taraf gerçek bir listeyse kişisel veri olmasın; en temizi Canva'da
-yazısız çubuklarla kurmak.
-
-ÖNERİ D — ALINTI KARTI
-Koyu lacivert zemin, tek ince ışık çizgisi, ortada büyük metin:
-"Başlamak için motivasyon değil, 5 dakikalık bir alan yeter."
-Altında küçük "Adaptime". AI gerekmez; Canva/Figma'da 10 dakikada
-kurulur. Postun ikinci gününde paylaşılabilir.
-
-ÖNERİ C — KISA VİDEO / GIF (6-8 sn)
-0.0-1.0 sn: Bugün ekranı, saat kadranı; renkli yaylar belirir.
-1.0-2.5 sn: Bir görev sürüklenir, yay yerine oturur.
-2.5-4.0 sn: Görev "tamamlandı" olur; yay nane rengine döner.
-4.0-5.5 sn: "Erken Bitir" → "Dinlenmeye Ekle"; yeşil mola yayı büyür.
-5.5-7.0 sn: Kapanış kartı: "Adaptime — ritmine göre planla."
-Ses yok; Türkçe altyazı var. 1080 x 1350 veya 1080 x 1920 dikey.
+#buildinpublic #productivity #ADHD #timemanagement #software #personalgrowth
 
 
 ====================================================================
-4) HANGİ EKRAN GÖRÜNTÜLERİ ALINMALI
+2) PAYLAŞIM METNİ — AZƏRBAYCANCA (eyni mətn)
 ====================================================================
 
-Çekim öncesi ortamı sabitle:
-1. Demo hesapla gir. Gerçek ad, e-posta ve avatar kullanma.
-2. Temayı koyu yap: sol alttaki "Tema" düğmesi ya da Ayarlar →
-   "Karanlık Moda Geç".
-3. Bugün sayfasında görünüm "saat görünümü" olsun (dijital değil).
-4. Tarayıcı 1440 px genişlik, %100 zoom. DevTools'ta cihaz piksel oranı 2.
-5. Plan boşsa "Tek tıkla örnek plan" ile doldur; sonra görev adlarını
-   gerçekçi yap ve renkleri çeşitlendir.
-6. Her çekimden önce 2 sn bekle; kayıt bildirimi ve animasyonlar geçsin.
-7. Kişisel verileri gizle; mümkünse kırp. Tüm karelerde aynı tema ve
-   aynı pencere genişliğini koru.
+Mənim problemim heç vaxt tənbəllik olmayıb. Problemim günün formasının
+olmaması idi.
 
-1. SLAY 3 — BUGÜN / ANALOG SAAT
-   Nerede: Bugün → "Günün akışı" bölümü.
-   Durum: 5 planlı görev (09:00, 11:00, 13:30, 16:00, 19:00), en az 4
-   farklı renk, 1-2 tamamlanmış görev.
-   Ne görünsün: Renkli yaylar, saat kadranı ve hemen yanında/altında
-   zaman çizelgesi.
-   Kırpma: Kadran + zaman çizelgesinin üst kısmı; kareye yakın.
-   Kullanım: Slayt 3'teki cam panelin içi.
-   Dikkat: İsim, avatar ve takvimdeki kişisel etkinlikler girmesin.
+Sakit günlərdə heç nə etmirdim. Yüklü günlərdə isə hər şey eyni anda
+gəlirdi və mən improvizasiya edirdim. Heç vaxt todo list saxlamamışam.
+Saxladığım vaxtlarda da ona sadiq qalmamışam — siyahı uzanırdı, prioritet
+hissi itirdi, gün bitdi.
 
-2. SLAY 4 — ODAK / FLOW
-   Nerede: Odak sayfası.
-   Durum: Bir görev seç, 25/5 başlat, sayaç 18:42 iken duraklat.
-   Kırpma: Yalnızca "Odak oturumu" kartı; büyük sayaç, ilerleme çubuğu,
-   görev adı ve "Duraklat / Bitir" görünsün.
-   Daha güçlü seçenek: Bugün → aktif görev → "+Flow" → "+30 dk" seç.
-   "Kes / Kaydır / Dengele" seçenekleri görünsün; pencereyi kırp.
-   Alternatif: "Erken Bitir" → "Erken Bitiş" penceresi; "Dinlenmeye Ekle"
-   ve "Sonraki Görevlere Çek" görünsün. Bu kare "kalan zamanı dinlenmeye
-   aktar" cümlesini doğrudan kanıtlar.
-   Kullanım: Slayt 4'teki küçük cam kart.
+Ona görə də özümə lazım olan şeyi özüm qurdum: Adaptime.
 
-3. SLAY 5 — MENTOR MESAJI
-   Nerede: Bugün → AI Mentor kartı (veya Mentor sayfası).
-   Durum: "Kontrol" ya da "Yeniden üret" ile yeni mesaj al. "AI" rozeti
-   görünsün, "kural" değil.
-   Mesaj: 2-3 cümle, sıcak ton, "ilk 5 dakika" ifadesi geçsin. Uygun
-   değilse tekrar üret.
-   Kırpma: Yalnızca mesaj kartı; üstteki başlık ve rozet kalsın.
-   Kullanım: Slayt 5'teki cam balon.
-   Dikkat: Görev adı kişisel değilse sorun yok; değilse bulanıklaştır.
+Siyahıdakı sətirlər yerinə tapşırıqlar analoq saatın üzərində rəngli
+qövslər kimi yaşayır; bir baxışda bütün günü görürəm. Real həyat planı
+pozanda isə — işə axıb gedəndə, vaxtından əvvəl bitirəndə, molanı
+uzadanda, blokun ortasında fikrim dağılanda — gün ölmür, yenidən forma
+alır. Heç nə "pozulmur", sadəcə yenilənir.
 
-4. SLAY 6 — SAAT (OPSİYONEL)
-   Nerede: Bugün → "Günün akışı".
-   Kırpma: Sadece kadran, kare. Sağ yarıya yerleştir.
-   Alternatif: Slayt 6 tamamen AI olsun; ekran görüntüsü gerekmez.
+Məni ən çox təəccübləndirən hissə xatırladıcı oldu: dayananda fərq edən,
+"geri qalmısan" demək yerinə ən kiçik ilk addımı soruşan AI mentor.
+Üstəgəl XP və level-lər — günü oyuna çevirmək üçün deyil, "40 dəqiqə boş
+vaxtım var" hissini scroll vaxtından irəli getmək vaxtına çevirdiyi üçün.
+Gözləyən tapşırıqların olduğunu və onları bağladıqca mükafat aldığını
+hiss etmək məni feed-dən uzaq saxlayan əsas şeydir.
 
-5. SLAY 1 — KAPAK
-   Ekran görüntüsü yok. Sadece AI arka plan + Canva/Figma yazı.
+Bir də dürüst tarixçə. Bundan əvvəl iki ideya öldü:
 
-6. TAKİP GÖNDERİLERİ İÇİN EK ÇEKİMLER
-   a) Geçmiş gün + toplu seçim:
-      Bugün → takvimden dünü seç → "Toplu seç" → 3 görev işaretle.
-      "Bugüne taşı" ve "Başka güne" düğmeleri görünsün.
-   b) "Başka güne taşı" penceresi:
-      Geçmiş gündeki bir görevin kalemine bas → "Başka güne taşı".
-      "Bugüne taşı / Yarına taşı" ve tarih alanı görünsün.
-   c) Analitik:
-      Sol menü → Analitik. Seri, son 7 gün ve odak süresi görünsün.
-      Rakamların dolu görünmesi için demo veri gir.
-   d) Odak geçmişi:
-      Odak sayfasının altındaki oturum listesi; 3-4 kayıt görünsün.
-   e) Günlük + AI önerisi (opsiyonel):
-      Günlük sayfası, kısa not + "AI ile görev çıkar" sonucu.
+- Hər saatın öz rəngi olan, gündəlik sabit rutin üçün dairəvi saat.
+  Gözəl idi, amma ona sadiq qala bilmədim.
+- Gündəlik qeydləri tapşırıqlara və mentor rəyinə çevirən, hamısını bir
+  fayl kimi export edib ChatGPT ilə danışmaq üçün jurnal. Jurnal paneli
+  tətbiqdə var; hələ də ən zəif hissədir.
 
-Çekim tekniği:
-- Tam sayfa için tarayıcı menüsü → "Capture full size screenshot".
-- Tek kart için DevTools → Elements → öğeyi seç → sağ tık →
-  "Capture node screenshot". Böylece kenarlar temiz kalır.
-- Arka planı şeffaf PNG almak için kartı tek başına çek; gölge ve
-  perspektifi Canva'da sen ver.
-- Aynı görev adlarını ve renkleri tüm karelerde koru; karusel tutarlı
-  görünsün.
+Adaptime dörd ideyanı bir yerə yığanda qalan şeydir. Hamısı alınmadı,
+amma nəhayət dörd yarımçıq repo yerinə bir sistemdə yaşayırlar.
+
+Bir də yazması narahat edən hissə: kodun böyük hissəsini AI yazıb.
+Problemi, axınları, mətnləri və kənar halları mən dizayn etdim; nəticəyə
+mühəndis kimi deyil, istifadəçi kimi baxdım. Mən tələbəyəm, yazdığımı
+həqiqətən oxumağı öyrənirəm və bunu gizlətməkdənsə açıq deməyi seçirəm.
+Öyrəndiyim bir şey varsa, o da budur: qurmağın çətin hissəsi kod yazmaq
+deyil — məhsulun nədən imtina etməli olduğuna qərar verməkdir.
+
+Bitmiş məhsul deyil. Startap deyil. Sadəcə öz boş vaxtımı daha az
+itirilmiş hiss etdirən bir alət — bəlkə başqasına da eyni şeyi edər deyə
+paylaşıram.
+
+Bir sual, dürüstcə: günün sonunda hansına daha çox güvənirsən — todo
+list-ə, yoxsa saata?
+
+#buildinpublic #productivity #ADHD #timemanagement #software #personalgrowth
 
 
 ====================================================================
-5) CHATGPT PROMPTLARI (KOPYALA-YAPIŞTIR)
+3) İLK ŞƏRH (postun altına — link buraya)
 ====================================================================
 
-PROMPT 1 — Kapak arka planı (metinsiz)
-"Create a premium square background image for a productivity app
-LinkedIn cover. Dark navy to black gradient with soft violet and cyan
-light leaks. On the right side, a large elegant analog clock face with
-thin luminous tick marks. On the clock, 4 thick rounded colored arcs
-(coral, teal, amber, violet) at different positions, like time blocks.
-Minimal, modern, high-end SaaS aesthetic, subtle depth of field, no text,
-no letters, no numbers, no logos. Leave the left half darker and clean
-for a headline. 1200x1200."
+EN:
+Repo is here: https://github.com/OmerTTech/Adaptime
+It's a personal project, not a product. Time blocks on a clock, flow /
+break / early-finish decisions, and a mentor that asks for the first five
+minutes instead of guilt-tripping. Most of the code is AI-assisted; the
+product decisions and the flows are mine. To try it without signing up,
+use the demo option on the login screen.
 
-PROMPT 2 — Karusel metin iskeleti
-"Bir LinkedIn karuseli için 6 slaytlık metin yaz. Konu: saat bloklarıyla
-çalışan, ADHD dostu bir günlük planlama uygulaması. Ton: samimi, net,
-abartısız, satış kokmayan. Her slayt en fazla 2 kısa cümle olsun.
-1. slayt kanca, 2. slayt problem, 3-5. slaytlar çözümün üç farklı
-özelliği, 6. slayt soru/CTA. Türkçe yaz."
+AZ:
+Repo buradadır: https://github.com/OmerTTech/Adaptime
+Şəxsi layihədir, məhsul deyil. Saat üzərində zaman blokları, flow / mola /
+erkən bitirmə qərarları və "ilk beş dəqiqə"ni soruşan mentor. Kodun böyük
+hissəsi AI köməyi ilə yazılıb; məhsul qərarları və axınlar mənimdir.
+Qeydiyyat olmadan sınamaq üçün giriş ekranındakı demo rejimindən istifadə et.
 
-PROMPT 3 — Post metnini cilalama
-"Aşağıdaki LinkedIn postunu düzelt. Kurallar: Türkçe kalsın; ilk iki
-satır merak uyandırsın; cümleler kısa olsun; 'devrim', 'oyun değiştirici',
-'ezber bozan' gibi klişeleri çıkar; suçlayıcı dil olmasın; ürünün erken
-sürüm olduğunu koru; sonunda tek bir soru kalsın; hashtag sayısı 6'yı
-geçmesin. Metni olduğu gibi değil, gerektiği kadar değiştir."
-
-PROMPT 4 — Alternatif kanca üretimi
-"Bu ürün için 10 farklı LinkedIn açılış cümlesi yaz. Ürün: görevleri
-analog saat üzerinde renkli zaman blokları olarak gösteren, akış/mola/
-erken bitirme durumlarını yöneten, ADHD dostu Türkçe planlama uygulaması.
-Cümleler en fazla 12 kelime olsun. Tembellik, disiplinsizlik ve suçluluk
-temalı olanları ele. Merak, gözlem ve küçük itiraf temalı olanları seç."
-
-PROMPT 5 — İngilizce versiyon
-"Translate and lightly adapt this LinkedIn post into natural English for
-a build-in-public audience. Keep it honest and non-salesy. Do not add
-features that are not mentioned. Keep the final question and at most 6
-hashtags."
-
-PROMPT 6 — Ekran görüntüsü çerçevesi
-"Create a clean device mockup presentation for a desktop web app
-screenshot: a minimal browser window frame, soft shadow, dark neutral
-background, slight perspective, no text, no logos. Leave the screen area
-empty for a real screenshot. 1600x1000."
+Niyə link postda deyil: LinkedIn xarici linkli gönderilerin erişimini
+aşağı salır. İlk şərh daha yaxşı işləyir. Linki mütləq postda istəyirsənsə,
+ən sona tək sətir kimi qoy, ortaya yox.
 
 
 ====================================================================
-6) İLK YORUM (POST ALTINA)
+4) REPO LİNKİ VƏ "VIBE CODING" — QƏRAR
 ====================================================================
 
-Postun altına hemen şu yorumu ekle; hem link hem de dürüstlük sağlar:
+Repo linki:
+- Postun gövdesinə yox, ilk şərhə qoy (yuxarıdaki 3-cü bölmə).
+- Səbəb sadəcə reach deyil: link postda olanda oxucu mətni oxumadan
+  keçir, şərhdə olanda isə əvvəl fikri oxuyur.
 
-"Bu projeyi kendi günlük kaosundan çıkardım. Kodu büyük ölçüde AI ile
-geliştirdim; asıl zaman ürün kararlarına, akışlara ve "bu gerçekten
-işe yarıyor mu" sorusuna gitti. Denemek isteyen olursa yoruma
-"denemek isterim" yazsın, linki paylaşayım."
-
-Not: Linki post gövdesine koyma; LinkedIn dış bağlantılı gönderilerin
-erişimini düşürebiliyor. İlk yorum daha iyi çalışıyor.
-
-
-====================================================================
-7) YAYIN RİTMİ
-====================================================================
-
-Gün 1: Kapak + ana post + ilk yorum.
-Gün 2: Aynı postu alıntılayarak tek bir özellik ekran görüntüsü
-       (toplu seçim + "Bugüne taşı") paylaş.
-Gün 3: Kısa video veya alıntı kartı.
-Gün 4: "Ne öğrendim" mini yazısı: AI ile ürün geliştirmenin en zor
-       kısmı kod değil, karar vermek.
-
-En iyi saat: Salı-Çarşamba-Perşembe 09:00-11:00 veya 19:00-21:00
-(Türkiye saati). İlk 60 dakikada gelen yorumlara cevap ver.
+Vibe coding / "kodu oxumamışam":
+- Bir cümlə ilə, bir dəfə, üzr istəmədən yaz. Mətndə artıq var:
+  "most of the code was written by AI … I reviewed the result as a user,
+  not as an engineer."
+- Niyə açıq demək daha yaxşıdır:
+  1. Gizlətsən, ilk şərhdə kimsə "bu AI kodudur" deyəndə etibar itirir.
+     Əvvəl özün desən, bu müzakirə mövzusu olmur.
+  2. Dürüst desən, söhbət məhsul qərarlarına keçir — sənin həqiqətən güclü
+     olduğun yer orasıdır (problem seçimi, axınlar, mətnlər).
+  3. Rekruter/komanda üçün siqnal aydın olur: "məhsul düşüncəsi var, kod
+     oxumağı öyrənir". Bu, "hər şeyi özüm yazdım" deyib sonra çətinliyə
+     düşməkdən qat-qat yaxşıdır.
+- Etmə: "mühəndisəm" kimi təqdim etmək, və ya "hər şeyi özüm yazdım"
+  demək. Et: nəyi özün etdiyini (problem, axın, mətn, test) və nəyi
+  öyrəndiyini dəqiq de.
 
 
 ====================================================================
-8) İNGİLİZCE ALTERNATİF (OPSİYONEL)
+5) PAYLAŞMADAN ƏVVƏL VERİLƏ BİLƏCƏK SUALLAR — HAZIR CAVABLAR
 ====================================================================
 
-The biggest problem with my day was never laziness. It was that the hours
-blurred into each other.
+1) "Kodu sən yazdın?"
+   "Məhsul qərarları, axınlar və mətnlər mənimdir; kodun böyük hissəsini
+   AI yazıb. İndi onu oxumağı öyrənirəm. Mənim üçün maraqlı hissə kod
+   yazmaq deyil, məhsulun nədən imtina etməli olduğuna qərar vermək idi."
 
-So I built Adaptime for myself: a daily planner that turns tasks into
-time blocks on an analog clock, and handles the messy parts of real life
-— flow, breaks and finishing early.
+2) "Necə sınaya bilərəm?"
+   "Giriş ekranında demo rejim var — qeydiyyat lazım deyil. Repo ilk
+   şərhdədir."
 
-Classic to-do lists always broke down for me. The list grew, the sense of
-priority disappeared, and the day was gone.
+3) "Pulsuzdur? Satırsan?"
+   "Xeyr, satılmır. Şəxsi layihədir, pulsuzdur."
 
-Three things are different in Adaptime:
+4) "Telefonda işləyir?"
+   "Bəli, PWA kimi. Brauzerdə açıb 'Ana ekrana əlavə et' etsən tətbiq
+   kimi açılır."
 
-- The day is made of time blocks, not items. Seeing when things happen
-  reduces decision fatigue.
-- If you enter flow, you can extend the block. If you finish early, you
-  can move the leftover time to rest or the next task. The plan doesn't
-  break; it updates.
-- The mentor doesn't guilt-trip you. Instead of "you're wasting time",
-  it helps you find the smallest first step. For someone like me, that
-  changed everything.
+5) "Hansı dillərdə?"
+   "Türkcə, Azərbaycanca və İngiliscə. Dürüst cavab: naviqasiya və
+   ayarlar tərcümə olunub, bəzi ekranlar hələ yalnız türkcədir — bunu
+   README-də də yazmışam."
 
-The latest small-but-huge detail: you can go back to a past day, select
-several tasks at once and move them to today.
+6) "Məlumatlarım harada saxlanılır?"
+   "Demo rejimdə hər şey brauzerdə qalır, serverə getmir. Hesabla
+   girişdə plan serverdə saxlanılır; Google girişi opsionaldır."
 
-It's not a finished product. It's a system that grew out of my own use.
-But at the end of the day, I now know what I did — instead of feeling
-like I did nothing.
+7) "AI mentor hansı modeli işlədir? API açarı harada?"
+   "Gemini (pulsuz kvota). Açar yalnız serverdədir, brauzerə düşmür.
+   Kvota bitəndə mentor qayda əsaslı mesajlara keçir, tətbiq işləməyə
+   davam edir."
 
-How do you plan your day: time blocks or a to-do list?
+8) "Açıq mənbədir?"
+   "Repo açıqdır (link ilk şərhdə). Lisenziya əlavə etməyi planlaşdırıram."
+   → Repo açıq paylaşılacaqsa, README-yə LICENSE faylı (MIT) əlavə etmək
+     yaxşı olar. Bu, "istifadə edə bilərəm?" sualını da bağlayır.
 
-#productivity #ADHD #timemanagement #buildinpublic #software #personalgrowth
+9) "Növbəti nə?"
+   "Kod oxumağı öyrənmək və günlük panelini mentorun hafızasına daha çox
+   bağlamaq. Mobil tətbiq fikri var, amma əvvəl bünövrəni anlamaq
+   istəyirəm."
+
+10) "Niyə web, niyə mobil deyil?"
+    "Android Studio və mobil stack öyrənmək üçün vaxtım yox idi, full
+    stack öyrənirdim. Web + PWA ilk versiya üçün kifayət etdi."
+
+
+====================================================================
+6) KARUSEL ŞƏKİLLƏRİ — KİÇİK QEYDLƏR (düzəliş istəyə bilər)
+====================================================================
+
+Şəkillər ümumilikdə yaxşıdır: ton, işıq və mətn iyerarxiyası ardıcıldır.
+Yalnız faktiki uyğunsuzluqlar:
+
+- `3.png`: başlıqda "5 tasks · 3h 20m" yazılıb, amma aşağıda 4 sətir
+  görünür. "4 tasks" etmək daha yaxşıdır.
+- `3.png`: yan paneldə "PRO" nişanı var — tətbiqdə belə bir şey yoxdur.
+  Silinməlidir.
+- `3.png`: "AI Notification — 15 minutes until Study starts!" — tətbiqdə
+  15 dəqiqə əvvəl gələn bildiriş yoxdur. Mentor saatlıq yoxlama göndərir.
+  Mətni "Mentor check-in — Study starts in 15 min" kimi dəyişmək dürüst
+  olar.
+- `4.png`: "Break Time (per session) — 13:00" saat kimi oxunur; tətbiqdə
+  mola dəqiqə ilə seçilir. "13 min" daha aydın olar.
+- `6.png`: yuxarıdaki etiket "SIRA SENDE" türkcədir, qalan mətn
+  ingiliscədir. "YOUR TURN" etmək lazımdır.
+- Loqo: karuseldə "A" işarəsi var, tətbiqin ikonu və favicon isə sadə
+  saat işarəsidir. İkisini eyni işarəyə gətirmək brendin ardıcıllığı üçün
+  vacibdir.
+
+
+====================================================================
+7) YAYIM RİTMİ
+====================================================================
+
+Gün 1: Karusel (1-6) + əsas post + ilk şərh.
+Gün 2: Eyni postu sitat gətirib bir xüsusiyyətin ekran görüntüsü
+       (toplu seçim + "Bugüne taşı").
+Gün 3: Qısa video və ya sitat kartı: "Başlamaq üçün motivasiya deyil,
+       5 dəqiqəlik bir sahə kifayətdir."
+Gün 4: "Nə öyrəndim" mini yazısı: AI ilə məhsul qurmağın ən çətin yeri
+       kod deyil, qərar vermək.
+
+Ən yaxşı saat: Çərşənbə axşamı–Çərşənbə–Cümə axşamı 09:00–11:00 və ya
+19:00–21:00 (Bakı vaxtı). İlk 60 dəqiqədə gələn şərhlərə cavab ver.

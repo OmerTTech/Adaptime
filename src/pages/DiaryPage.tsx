@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
+import { useI18n } from "@/i18n";
 import PageHeader from "@/components/layout/PageHeader";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import {
@@ -56,9 +57,9 @@ function shiftDate(date: string, days: number): string {
   return `${dt.getFullYear()}-${pad(dt.getMonth() + 1)}-${pad(dt.getDate())}`;
 }
 
-function formatDate(date: string): string {
+function formatDate(date: string, locale: string): string {
   const [y, m, d] = date.split("-").map(Number);
-  return new Date(y, m - 1, d).toLocaleDateString("tr-TR", {
+  return new Date(y, m - 1, d).toLocaleDateString(locale, {
     weekday: "long",
     day: "numeric",
     month: "long",
@@ -67,6 +68,7 @@ function formatDate(date: string): string {
 }
 
 export default function DiaryPage() {
+  const { locale } = useI18n();
   const { token } = useAuth();
   const dispatch = useAppDispatch();
   const entries = useAppSelector((s) => s.diary.entries);
@@ -282,7 +284,7 @@ export default function DiaryPage() {
 
       <div className="flex items-center gap-2 text-xs text-text-muted">
         <CalendarDays size={13} />
-        <span className="capitalize">{formatDate(date)}</span>
+        <span className="capitalize">{formatDate(date, locale)}</span>
         {date === today && (
           <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">
             bugün

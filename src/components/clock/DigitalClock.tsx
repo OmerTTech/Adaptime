@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useAppSelector } from "@/store/hooks";
+import { useI18n } from "@/i18n";
 import { isScheduled } from "@/types";
 
 function clock(ts: number) {
@@ -16,6 +17,7 @@ function clock(ts: number) {
  * durur. Tıklanacak öğe yoktur.
  */
 export default function DigitalClock() {
+  const { locale } = useI18n();
   const [now, setNow] = useState(() => new Date());
   const tasks = useAppSelector((s) => s.routine.currentRoutine?.tasks ?? []);
 
@@ -28,7 +30,7 @@ export default function DigitalClock() {
   const mm = String(now.getMinutes()).padStart(2, "0");
   const ss = String(now.getSeconds()).padStart(2, "0");
 
-  const dateLabel = now.toLocaleDateString("tr-TR", {
+  const dateLabel = now.toLocaleDateString(locale, {
     weekday: "long",
     day: "numeric",
     month: "long",

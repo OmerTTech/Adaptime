@@ -8,6 +8,7 @@ import { ACTIVITY_LABEL, CATEGORY_LABEL, isScheduled } from "@/types";
 import { estimateAccuracy } from "@/engine/estimates";
 import { formatTime, getTodayString } from "@/utils";
 import { routineApi } from "@/services/api";
+import { useI18n } from "@/i18n";
 import { computeGamification } from "@/engine/gamification";
 import { buildWeeklyReview } from "@/engine/weeklyReview";
 import {
@@ -39,6 +40,7 @@ const DEEP = 30;
 
 export default function StatsPage() {
   const { token } = useAuth();
+  const { t, locale } = useI18n();
   const dispatch = useAppDispatch();
   const history = useAppSelector((s) => s.routine.history);
   const historyLoaded = useAppSelector((s) => s.routine.historyLoaded);
@@ -239,14 +241,15 @@ export default function StatsPage() {
     (t) => !isScheduled(t) && t.status !== "completed",
   ).length;
 
-  // Ölçek günün toplam görev sayısına göre: 3 görevden 1'i çubukta ~1/3 yükselir.
-  const maxSharp = Math.max(
-    1,
-    ...[...fresh, ...deep].map((v) => Math.max(v.total, v.completed)),
-  );
   const rng = [...fresh, ...deep].slice(-FRESH);
 
-  const renderBars = (data: MidValue[], max: number) => (
+  /* Ölçek günün toplam görev sayısına değil, en çok tamamlanan güne göre.
+     19 görevden 5'i tamamlandığında çubuk %26'da kalmaz: o gün tavana
+     oturur, diğer günler ona göre oranlanır. Grafik "ne kadar yaptım"ı
+     gösterir, "ne kadar kaldı"yı değil. */
+  const renderBars = (data: MidValue[]) => {
+    const max = Math.max(1, ...data.map((v) => v.completed));
+    return (
     <div className="flex items-end gap-1.5 h-24">
       {data.map((v) => {
         const h = Math.max(4, (v.completed / max) * 96);
@@ -268,13 +271,14 @@ export default function StatsPage() {
         );
       })}
     </div>
-  );
+    );
+  };
 
   if (loading) {
     return (
       <div className="flex flex-col items-center justify-center py-24 gap-3 text-text-muted">
         <Loader2 size={32} className="animate-spin" />
-        <p className="text-sm">Geçmiş yükleniyor...</p>
+        <p className="text-sm">{t("Geçmiş yükleniyor...")}</p>
       </div>
     );
   }
@@ -283,7 +287,9 @@ export default function StatsPage() {
     return (
       <div className="flex flex-col items-center justify-center py-24 gap-3 text-text-muted">
         <BarChart3 size={40} className="opacity-40" />
-        <p className="text-sm">Henüz istatistik yok. bugün görev ekle ve takip et.</p>
+        <p className="text-sm">
+          {t("Henüz istatistik yok. bugün görev ekle ve takip et.")}
+        </p>
       </div>
     );
   }
@@ -295,17 +301,17 @@ export default function StatsPage() {
   return (
     <div className="mx-auto max-w-2xl space-y-5 pt-2 lg:pt-8">
       <PageHeader
-        eyebrow="Analiz"
-        title="Ritminin fotoğrafı"
+        eyebrow={t("Analiz")}
+        title={t("Ritminin fotoğrafı")}
         icon={BarChart3}
-        description={`Bugünün özeti ve son ${DEEP} günün eğilimi. Grafiklere değil, tek bakışta anlaşılan sayılara odaklan.`}
+        description={t("stats.description").replace("{days}", String(DEEP))}
       />
 
       <div className="grid grid-cols-2 gap-3">
         <div className="p-4 rounded-2xl bg-surface border border-border">
           <div className="flex items-center gap-2 text-xs text-text-muted">
             <CheckCircle size={14} className="text-success" />
-            Bugün tamamlanan
+            {t("Bugün tamamlanan")}
           </div>
           <div className="text-[27px] font-semibold text-text mt-1 tabular-nums">
             {doneToday}
@@ -320,24 +326,26 @@ export default function StatsPage() {
             />
           </div>
           <p className="text-[10px] text-text-muted mt-1">
-            %{doneTodayPct} tamamlandı
+            {`%${doneTodayPct} ${t("tamamlandı")}`}
           </p>
         </div>
 
         <div className="p-4 rounded-2xl bg-surface border border-border">
           <div className="flex items-center gap-2 text-xs text-text-muted">
             <Flame size={14} className="text-warning" />
-            Odak süresi (7 gün)
+            {t("Odak süresi (7 gün)")}
           </div>
           <div className="text-[27px] font-semibold text-text mt-1 tabular-nums">
-            {Math.round(weekFocus / 60)}sa
+            {Math.round(weekFocus / 60)}
+            {t("sa")}
             <span className="text-base text-text-muted font-medium">
               {" "}
-              {Math.round(weekFocus % 60)}dk
+              {Math.round(weekFocus % 60)}
+              {t("dk")}
             </span>
           </div>
           <p className="text-[10px] text-text-muted mt-1">
-            {weekDone}/{FRESH} gün görev tamamlandı
+            {t("{0}/{1} gün görev tamamlandı", weekDone, FRESH)}
           </p>
         </div>
       </div>
@@ -345,16 +353,20 @@ export default function StatsPage() {
       <div className="p-4 rounded-2xl bg-surface border border-border">
         <div className="flex items-center gap-2 text-sm font-medium text-text">
           <Trophy size={14} className="text-warning" />
-          Bu hafta kazandıkların
+          {t("Bu hafta kazandıkların")}
         </div>
         <div className="mt-2 flex items-baseline gap-2">
           <span className="text-2xl font-bold text-text tabular-nums">
             +{game.weekXp}
           </span>
-          <span className="text-[11px] text-text-muted">puan</span>
+          <span className="text-[11px] text-text-muted">{t("puan")}</span>
           <span className="ml-auto text-[11px] text-text-muted tabular-nums">
-            {game.weekCompleted} görev · seviye {game.level.index}{" "}
-            {game.level.name}
+            {t(
+              "{0} görev · seviye {1} {2}",
+              game.weekCompleted,
+              game.level.index,
+              t(game.level.name),
+            )}
           </span>
         </div>
         <div className="mt-2 h-1.5 bg-border rounded-full overflow-hidden">
@@ -365,17 +377,21 @@ export default function StatsPage() {
         </div>
         <p className="text-[10px] text-text-muted mt-1">
           {game.level.next
-            ? `${game.xp}/${game.level.next} puan · sonraki: ${game.level.nextName}`
-            : `${game.xp} puan · en yüksek seviye`}
+            ? `${game.xp}/${game.level.next} ${t("puan")} · $              {t("sonraki: {0}", game.level.nextName ?? "")}`
+            : `${game.xp} ${t("puan")} · ${t("en yüksek seviye")}`}
         </p>
         {streakInfo && (
           <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[10px] text-text-muted">
             <span className="text-text">
-              Seri: {streakInfo.currentStreak} gün
+              {t("Seri: {0} gün", streakInfo.currentStreak)}
             </span>
             <span>
-              · bu ay {streakInfo.freezesLeft ?? 0}/
-              {streakInfo.freezesPerMonth ?? 2} dondurma hakkı
+              ·{" "}
+              {t(
+                "bu ay {0}/{1} dondurma hakkı",
+                streakInfo.freezesLeft ?? 0,
+                streakInfo.freezesPerMonth ?? 2,
+              )}
             </span>
             {streakInfo.canFreezeYesterday && (
               <button
@@ -383,7 +399,7 @@ export default function StatsPage() {
                 disabled={freezing}
                 className="px-2 py-0.5 rounded-md bg-warning/10 border border-warning/30 text-warning text-[10px] font-medium hover:bg-warning/20 transition-colors disabled:opacity-50"
               >
-                {freezing ? "…" : "Dünü dondur (seriyi koru)"}
+                {freezing ? "…" : t("Dünü dondur (seriyi koru)")}
               </button>
             )}
           </div>
@@ -397,18 +413,22 @@ export default function StatsPage() {
                   title={badge.description}
                   className="text-[10px] px-1.5 py-0.5 rounded-md bg-warning/10 border border-warning/25 text-text"
                 >
-                  {badge.icon} {badge.name}
+                  {badge.icon} {t(badge.name)}
                 </span>
               ))}
             </div>
           ) : (
             <p className="text-[10px] text-text-muted">
-              Bu hafta yeni rozet yok. Bir görev daha tamamlamak yeterli.
+              {t(
+                "Bu hafta yeni rozet yok. Bir görev daha tamamlamak yeterli.",
+              )}
             </p>
           )}
           <p className="text-[10px] text-text-muted mt-1">
-            Toplam {game.badges.length}/8 rozet · puan yalnızca tamamlanan
-            görevlerden gelir.
+            {t(
+              "Toplam {0}/8 rozet · puan yalnızca tamamlanan görevlerden gelir.",
+              game.badges.length,
+            )}
           </p>
         </div>
       </div>
@@ -417,10 +437,10 @@ export default function StatsPage() {
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 text-sm font-medium text-text">
             <CalendarDays size={14} className="text-primary" />
-            Haftalık değerlendirme
+            {t("Haftalık değerlendirme")}
           </div>
           <span className="text-[10px] text-text-muted tabular-nums">
-            {weekly.activeDays}/{weekly.days} gün planlı
+            {t("{0}/{1} gün planlı", weekly.activeDays, weekly.days)}
           </span>
         </div>
         <div className="mt-2 grid grid-cols-3 gap-2 text-center">
@@ -428,35 +448,41 @@ export default function StatsPage() {
             <p className="text-base font-bold text-text tabular-nums">
               %{weekly.completionRate}
             </p>
-            <p className="text-[9px] text-text-muted">tamamlama</p>
+            <p className="text-[9px] text-text-muted">{t("tamamlama")}</p>
           </div>
           <div className="p-2 rounded-lg bg-background border border-border">
             <p className="text-base font-bold text-text tabular-nums">
-              {Math.floor(weekly.focusMinutes / 60)}sa{" "}
-              {weekly.focusMinutes % 60}dk
+              {Math.floor(weekly.focusMinutes / 60)}
+              {t("sa")}{" "}
+              {weekly.focusMinutes % 60}
+              {t("dk")}
             </p>
-            <p className="text-[9px] text-text-muted">odak</p>
+            <p className="text-[9px] text-text-muted">{t("odak")}</p>
           </div>
           <div className="p-2 rounded-lg bg-background border border-border">
             <p className="text-base font-bold text-text tabular-nums">
               {weekly.carriedOver}
             </p>
-            <p className="text-[9px] text-text-muted">devreden</p>
+            <p className="text-[9px] text-text-muted">{t("devreden")}</p>
           </div>
         </div>
         <p className="text-[10px] text-text-muted mt-2 tabular-nums">
-          {weekly.completed}/{weekly.planned} görev tamamlandı
+          {t("{0}/{1} görev tamamlandı", weekly.completed, weekly.planned)}
           {weekly.bestDay
-            ? ` · en verimli gün: ${new Date(
-                `${weekly.bestDay.date}T12:00:00`,
-              ).toLocaleDateString("tr-TR", { weekday: "long" })}`
+            ? ` · ${t(
+                "en verimli gün: {0}",
+                new Date(
+                  `${weekly.bestDay.date}T12:00:00`,
+                ).toLocaleDateString(locale, { weekday: "long" }),
+              )}`
             : ""}
         </p>
         <button
           onClick={downloadWeeklyImage}
           className="mt-2 flex items-center gap-1 text-[10px] text-primary hover:underline"
         >
-          <Download size={10} /> Haftalık özeti görsel olarak indir
+          <Download size={10} />{" "}
+          {t("Haftalık özeti görsel olarak indir")}
         </button>
         <ul className="mt-2 space-y-1">
           {weekly.suggestions.map((s) => (
@@ -475,26 +501,33 @@ export default function StatsPage() {
         <div className="p-4 rounded-2xl bg-surface border border-border">
           <div className="flex items-center gap-2 text-sm font-medium text-text">
             <Moon size={14} className="text-primary" />
-            Uyku ve tamamlama
+            {t("Uyku ve tamamlama")}
           </div>
           {sleep.lowAvg !== null && sleep.goodAvg !== null ? (
             <>
               <p className="text-[11px] text-text-muted mt-1 leading-snug">
-                7 saatten az uyuduğun günlerde tamamlama{" "}
-                <strong className="text-text">%{sleep.lowAvg}</strong>, 7 saat
-                ve üzerinde <strong className="text-text">%{sleep.goodAvg}</strong>.
+                {t(
+                  "7 saatten az uyuduğun günlerde tamamlama %{0}, 7 saat ve üzerinde %{1}.",
+                  sleep.lowAvg,
+                  sleep.goodAvg,
+                )}{" "}
                 {sleep.goodAvg - sleep.lowAvg >= 10
-                  ? " Uykuyu korumak doğrudan plana yarıyor."
-                  : " Fark küçük; başka etkenler de var."}
+                  ? t("Uykuyu korumak doğrudan plana yarıyor.")
+                  : t("Fark küçük; başka etkenler de var.")}
               </p>
               <p className="text-[10px] text-text-muted mt-1 tabular-nums">
-                {sleep.lowCount} az uyku · {sleep.goodCount} yeterli uyku günü
+                {t(
+                  "{0} az uyku · {1} yeterli uyku günü",
+                  sleep.lowCount,
+                  sleep.goodCount,
+                )}
               </p>
             </>
           ) : (
             <p className="text-[11px] text-text-muted mt-1 leading-snug">
-              Karşılaştırma için 7 saatin altında ve üstünde en az ikişer gün
-              gerekiyor. Günlükte uyku saatini doldur.
+              {t(
+                "Karşılaştırma için 7 saatin altında ve üstünde en az ikişer gün gerekiyor. Günlükte uyku saatini doldur.",
+              )}
             </p>
           )}
         </div>
@@ -504,12 +537,12 @@ export default function StatsPage() {
         <div className="p-4 rounded-2xl bg-surface border border-border">
           <div className="flex items-center gap-2 text-sm font-medium text-text">
             <TrendingUp size={14} className="text-primary" />
-            Süre tahminin tutuyor mu?
+            {t("Süre tahminin tutuyor mu?")}
           </div>
           <p className="text-[11px] text-text-muted mt-1 mb-3">
-            Bir göreve biçtiğin süre ile gerçekte süren süreyi karşılaştırır.
-            1.0 = tam isabet. 1.4 = o tür işlerde planladığından %40 daha uzun
-            sürüyor. Faiz değil; sadece “tahminim ne kadar gerçekçi” ölçüsü.
+            {t(
+              "Bir göreve biçtiğin süre ile gerçekte süren süreyi karşılaştırır. 1.0 = tam isabet. 1.4 = o tür işlerde planladığından %40 daha uzun sürüyor. Faiz değil; sadece “tahminim ne kadar gerçekçi” ölçüsü.",
+            )}
           </p>
           <div className="space-y-2.5">
             {accuracy.map((item) => (
@@ -519,8 +552,12 @@ export default function StatsPage() {
                     {CATEGORY_LABEL[item.category]}
                   </span>
                   <span className="text-text-muted tabular-nums">
-                    {item.ratio.toFixed(1)}× · {item.samples} görev · gerçekte
-                    ort. {Math.round(item.averageMinutes)} dk
+                    {t(
+                      "{0}× · {1} görev · gerçekte ort. {2} dk",
+                      item.ratio.toFixed(1),
+                      item.samples,
+                      Math.round(item.averageMinutes),
+                    )}
                   </span>
                 </div>
                 <div className="h-1.5 bg-border rounded-full overflow-hidden">
@@ -548,34 +585,38 @@ export default function StatsPage() {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2 text-sm font-medium text-text">
               <Activity size={14} className="text-primary" />
-              Hesap verebilirlik (bugün)
+              {t("Hesap verebilirlik (bugün)")}
             </div>
             <span className="text-[10px] text-text-muted tabular-nums">
-              {summary.checksAnswered}/{summary.checksSent} kontrol yanıtlandı
+              {t(
+                "{0}/{1} kontrol yanıtlandı",
+                summary.checksAnswered,
+                summary.checksSent,
+              )}
             </span>
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
             {[
               {
-                label: "Tamamlanan",
+                label: t("Tamamlanan"),
                 value: `${summary.completed}/${summary.planned}`,
                 hint: `%${summary.completionRate}`,
               },
               {
-                label: "Geciken",
+                label: t("Geciken"),
                 value: String(summary.overdue),
-                hint: "süresi geçmiş",
+                hint: t("süresi geçmiş"),
               },
               {
-                label: "Ertelenen",
+                label: t("Ertelenen"),
                 value: String(summary.delayed),
-                hint: "görev",
+                hint: t("görev"),
               },
               {
                 label: "Deadline",
                 value: `%${summary.deadlineSuccessRate}`,
-                hint: "zamanında",
+                hint: t("zamanında"),
               },
             ].map((item) => (
               <div
@@ -595,9 +636,14 @@ export default function StatsPage() {
 
           <div>
             <div className="flex items-center justify-between text-[10px] text-text-muted mb-1">
-              <span>Planlanan süre: {summary.plannedMinutes} dk</span>
               <span>
-                Bildirilen çalışma: {summary.workingMinutes + summary.otherMinutes} dk
+                {t("Planlanan süre: {0} dk", summary.plannedMinutes)}
+              </span>
+              <span>
+                {t(
+                  "Bildirilen çalışma: {0} dk",
+                  summary.workingMinutes + summary.otherMinutes,
+                )}
               </span>
             </div>
             <div className="h-2 bg-border rounded-full overflow-hidden">
@@ -618,8 +664,9 @@ export default function StatsPage() {
               />
             </div>
             <p className="text-[9px] text-text-muted mt-1">
-              Yalnızca senin bildirdiğin aktiviteler sayılır; tahmin edilen süre
-              istatistiğe eklenmez.
+              {t(
+                "Yalnızca senin bildirdiğin aktiviteler sayılır; tahmin edilen süre istatistiğe eklenmez.",
+              )}
             </p>
           </div>
 
@@ -629,28 +676,28 @@ export default function StatsPage() {
               <p className="text-sm font-bold text-text tabular-nums mt-0.5">
                 {summary.focusMinutes} dk
               </p>
-              <p className="text-[9px] text-text-muted">odak</p>
+              <p className="text-[9px] text-text-muted">{t("odak")}</p>
             </div>
             <div className="p-2 rounded-lg bg-background border border-border">
               <AlertTriangle size={12} className="mx-auto text-warning" />
               <p className="text-sm font-bold text-text tabular-nums mt-0.5">
                 {summary.otherMinutes} dk
               </p>
-              <p className="text-[9px] text-text-muted">başka iş</p>
+              <p className="text-[9px] text-text-muted">{t("başka iş")}</p>
             </div>
             <div className="p-2 rounded-lg bg-background border border-border">
               <Coffee size={12} className="mx-auto text-text-muted" />
               <p className="text-sm font-bold text-text tabular-nums mt-0.5">
                 {summary.restMinutes} dk
               </p>
-              <p className="text-[9px] text-text-muted">dinlenme</p>
+              <p className="text-[9px] text-text-muted">{t("dinlenme")}</p>
             </div>
           </div>
 
           {activities.length > 0 && (
             <div>
               <p className="text-[10px] uppercase tracking-wide text-text-muted mb-1">
-                Son bildirimler
+                {t("Son bildirimler")}
               </p>
               <div className="space-y-1">
                 {activities.slice(0, 5).map((a) => (
@@ -679,31 +726,36 @@ export default function StatsPage() {
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2 text-sm font-medium text-text">
             <TrendingUp size={14} className="text-primary" />
-            Son 7 Gün
+            {t("Son 7 Gün")}
           </div>
           <span className="text-xs text-text-muted">
-            Aktif gün: {totalDays}
+            {t("Aktif gün: {0}", totalDays)}
           </span>
         </div>
-        {renderBars(fresh, maxSharp)}
+                {renderBars(fresh)}
         <div className="flex justify-between mt-1">
-          <span className="text-[9px] text-text-muted">7 gün önce</span>
-          <span className="text-[9px] text-text-muted">Bugün</span>
+          <span className="text-[9px] text-text-muted">{t("7 gün önce")}</span>
+          <span className="text-[9px] text-text-muted">{t("Bugün")}</span>
         </div>
+        <p className="text-[9px] text-text-muted mt-1 leading-snug">
+          {t(
+            "En yüksek gün 100% kabul edilir; toplam görev sayısı çubukları kısaltmaz.",
+          )}
+        </p>
       </div>
 
       <div className="p-4 rounded-2xl bg-surface border border-border">
         <div className="flex items-center gap-2 text-sm font-medium text-text mb-3">
           <BarChart3 size={14} className="text-primary" />
-          Son 30 Gün
+          {t("Son 30 Gün")}
         </div>
-        {renderBars(deep, maxSharp)}
+        {renderBars(deep)}
       </div>
 
       <div className="p-4 rounded-2xl bg-surface border border-border flex items-center justify-between">
         <div className="flex items-center gap-2 text-sm text-text">
           <CircleSlash size={14} className="text-text-muted" />
-          Saatsiz bekleyen
+          {t("Saatsiz bekleyen")}
         </div>
         <span className="font-bold text-text tabular-nums">
           {unscheduledPending}
@@ -712,7 +764,9 @@ export default function StatsPage() {
 
       {history.length > 0 && (
         <div className="p-4 rounded-2xl bg-surface border border-border">
-          <p className="text-sm font-medium text-text mb-2">Son Günler</p>
+          <p className="text-sm font-medium text-text mb-2">
+            {t("Son Günler")}
+          </p>
           <div className="space-y-1.5">
             {history.slice(0, 8).map((r) => {
               const done = r.tasks.filter(
@@ -724,18 +778,18 @@ export default function StatsPage() {
                   className="flex items-center justify-between text-xs"
                 >
                   <span className="text-text-muted">
-                    {new Date(r.date).toLocaleDateString("tr-TR", {
+                    {new Date(r.date).toLocaleDateString(locale, {
                       day: "2-digit",
                       month: "long",
                     })}
                   </span>
                   <span className="text-text tabular-nums">
-                    {done} tamamlandı{" "}
+                    {t("{0} tamamlandı", done)}{" "}
                     <span className="text-text-muted">/ {r.tasks.length}</span>
                   </span>
                   {r.dayEndTime ? (
                     <span className="text-text-muted tabular-nums">
-                      bitiş {formatTime(r.dayEndTime)}
+                      {t("bitiş {0}", formatTime(r.dayEndTime))}
                     </span>
                   ) : null}
                 </div>

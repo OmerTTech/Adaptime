@@ -11,6 +11,8 @@ import {
 } from "@/store/slices/mentorSlice";
 import { addSubtasks, updateTask } from "@/store/slices/routineSlice";
 import CheckActions from "@/components/accountability/CheckActions";
+import MentorQuickSettings from "@/components/accountability/MentorQuickSettings";
+import { useI18n } from "@/i18n";
 import { ACTIVITY_LABEL, type TaskBlock } from "@/types";
 import { formatClock, formatRelative } from "@/utils";
 import {
@@ -59,6 +61,7 @@ export default function MentorPage() {
   const firstStepsLoading = useAppSelector((s) => s.mentor.firstStepsLoading);
   const error = useAppSelector((s) => s.mentor.error);
   const tasks = useAppSelector((s) => s.routine.currentRoutine?.tasks ?? []);
+  const { t } = useI18n();
 
   const fallbackTask = useMemo(() => pickFocusTask(tasks), [tasks]);
   const [selectedTaskId, setSelectedTaskId] = useState<string>("");
@@ -70,6 +73,8 @@ export default function MentorPage() {
   const [minutes, setMinutes] = useState(5);
   const [pickedSteps, setPickedSteps] = useState<number[]>([]);
   const [stepsNote, setStepsNote] = useState<string | null>(null);
+  // Mentor ayarları site ayarlarında da var; buradan hızlı erişim kalır.
+  const [settingsOpen, setSettingsOpen] = useState(false);
 
   useEffect(() => {
     if (!selectedTaskId && fallbackTask) setSelectedTaskId(fallbackTask.id);
@@ -109,16 +114,21 @@ export default function MentorPage() {
       dispatch(loadAccountabilityState(token));
       if (result.throttled) {
         setCheckNotice({
-          text: `Çok hızlı bastın; ${Math.max(1, Math.ceil((result.retryAfterMs ?? 0) / 1000))} sn sonra tekrar dene.`,
+          text: t(
+            "Çok hızlı bastın; {0} sn sonra tekrar dene.",
+            Math.max(1, Math.ceil((result.retryAfterMs ?? 0) / 1000)),
+          ),
           tone: "warn",
         });
       } else if (result.check?.generatedBy !== "ai") {
         setCheckNotice({
-          text: "AI yanıt veremedi; kural tabanlı mesaj üretildi. Tekrar deneyebilirsin.",
+          text: t(
+            "AI yanıt veremedi; kural tabanlı mesaj üretildi. Tekrar deneyebilirsin.",
+          ),
           tone: "warn",
         });
       } else {
-        setCheckNotice({ text: "Yeni AI mesajı üretildi.", tone: "ok" });
+        setCheckNotice({ text: t("Yeni AI mesajı üretildi."), tone: "ok" });
       }
     } catch {
       /* mentor.error */
@@ -162,7 +172,7 @@ export default function MentorPage() {
         updates: { firstAction: step },
       }),
     );
-    setStepsNote(`İlk adım göreve kaydedildi: “${step}”`);
+    setStepsNote(t("İlk adım göreve kaydedildi: “{0}”", step));
   };
 
   const addPickedAsTasks = () => {
@@ -173,7 +183,11 @@ export default function MentorPage() {
       .filter((step): step is string => Boolean(step));
     dispatch(addSubtasks({ id: selectedTask.id, titles }));
     setStepsNote(
-      `${titles.length} adım “${selectedTask.title}” görevine alt görev olarak eklendi.`,
+      t(
+        "{0} adım “{1}” görevine alt görev olarak eklendi.",
+        titles.length,
+        selectedTask.title,
+      ),
     );
     setPickedSteps([]);
   };
@@ -183,24 +197,25 @@ export default function MentorPage() {
   return (
     <div className="mx-auto max-w-2xl space-y-5 pt-2 lg:pt-8">
       <PageHeader
-        eyebrow="Hesap verebilirlik"
+        eyebrow={t("Hesap verebilirlik")}
         title="AI Mentor"
         icon={BrainCircuit}
         description={
           <>
-            Saatlik hesap verebilirlik · {settings?.timezone ?? "Asia/Baku"} ·{" "}
+            {t("Saatlik hesap verebilirlik")} ·{" "}
+            {settings?.timezone ?? "Asia/Baku"} ·{" "}
             {settings?.enabled === false
-              ? "kontroller kapalı"
+              ? t("kontroller kapalı")
               : nextCheckAt
-                ? `sonraki kontrol ${formatClock(nextCheckAt)} (${formatRelative(nextCheckAt)})`
-                : "program yok"}
+                ? `${t("sonraki kontrol {0}", formatClock(nextCheckAt))} (${formatRelative(nextCheckAt)})`
+                : t("program yok")}
           </>
         }
         actions={
           <>
         <div className="flex items-center gap-1.5">
           <span
-            className={`text-[10px] px-2 py-1 rounded-full border ${
+            className={`h-8 inline-flex items-center text-[10px] px-2.5 rounded-lg border ${
               aiActive
                 ? "border-success/30 text-success bg-success/10"
                 : "border-border text-text-muted bg-surface"
@@ -211,19 +226,27 @@ export default function MentorPage() {
                 : "Gemini anahtarı yok veya kota nedeniyle kapalı; kural tabanlı mesajlar kullanılıyor"
             }
           >
-            {aiActive ? "AI aktif" : "Yerel fallback"}
+            {aiActive ? t("AI aktif") : t("Yerel fallback")}
           </span>
           <button
             onClick={handleCheckNow}
             disabled={!token || requesting}
-            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-surface border border-border text-xs text-text-muted hover:text-text transition-colors disabled:opacity-50"
+            className="h-8 inline-flex items-center gap-1.5 px-3 rounded-lg bg-surface border border-border text-xs text-text-muted hover:text-text transition-colors disabled:opacity-50"
           >
             {requesting ? (
               <Loader2 size={12} className="animate-spin" />
             ) : (
               <RefreshCw size={12} />
             )}
-            Kontrol et
+            {t("Kontrol et")}
+          </button>
+          <button
+            onClick={() => setSettingsOpen(true)}
+            className="h-8 w-8 inline-flex items-center justify-center rounded-lg bg-surface border border-border text-text-muted hover:text-text transition-colors"
+            title={t("Mentor ayarları")}
+            aria-label={t("Mentor ayarları")}
+          >
+            <Settings2 size={14} />
           </button>
         </div>
           </>
@@ -260,7 +283,7 @@ export default function MentorPage() {
                 <span className="text-[10px] uppercase tracking-wide text-text-muted flex items-center gap-1.5 min-w-0">
                   <Sparkles size={11} className="text-warning shrink-0" />
                   <span className="truncate">
-                    {check.taskTitle ?? "Mentor kontrolü"}
+                    {check.taskTitle ?? t("Mentor kontrolü")}
                   </span>
                 </span>
                 <div className="flex items-center gap-2 shrink-0">
@@ -285,7 +308,7 @@ export default function MentorPage() {
                     ) : (
                       <RefreshCw size={10} />
                     )}
-                    Yeniden üret
+                    {t("Yeniden üret")}
                   </button>
                 </div>
               </div>
@@ -294,7 +317,7 @@ export default function MentorPage() {
               </p>
               {requesting && (
                 <p className="text-[10px] text-text-muted mb-2">
-                  AI yeni mesajı yazıyor…
+                  {t("AI yeni mesajı yazıyor…")}
                 </p>
               )}
               <CheckActions check={check} />
@@ -304,10 +327,13 @@ export default function MentorPage() {
       ) : (
         <div className="rounded-2xl border border-border bg-surface p-4">
           <p className="text-sm text-text">
-            Şu an bekleyen kontrol yok.
+            {t("Şu an bekleyen kontrol yok.")}{" "}
             {settings?.restUntil && settings.restUntil > Date.now()
-              ? ` Dinlenme modundasın, ${formatRelative(settings.restUntil)} devam eder.`
-              : " Bir sonraki kontrolde ilerlemeni soracağım."}
+              ? t(
+                  "Dinlenme modundasın, {0} devam eder.",
+                  formatRelative(settings.restUntil),
+                )
+              : t("Bir sonraki kontrolde ilerlemeni soracağım.")}
           </p>
           <button
             onClick={handleCheckNow}
@@ -319,7 +345,7 @@ export default function MentorPage() {
             ) : (
               <Sparkles size={12} />
             )}
-            Manuel kontrol başlat
+            {t("Manuel kontrol başlat")}
           </button>
         </div>
       )}
@@ -329,7 +355,7 @@ export default function MentorPage() {
         <div className="flex items-center justify-between mb-2">
           <h3 className="text-sm font-semibold text-text flex items-center gap-1.5">
             <Target size={14} className="text-primary" />
-            Günlük başlangıç
+            {t("Günlük başlangıç")}
           </h3>
           <div className="flex items-center gap-2 relative">
             <button
@@ -340,15 +366,15 @@ export default function MentorPage() {
                 )
               }
               className="text-[10px] text-text-muted hover:text-text"
-              title="Yeniden oluştur"
+              title={t("Yeniden oluştur")}
             >
-              yenile
+              {t("yenile")}
             </button>
             <button
               onClick={() => setShowLaunchSettings((v) => !v)}
               className="p-1 rounded-md text-text-muted hover:text-text hover:bg-surface-hover transition-colors"
-              title="Günlük başlangıç ayarı (kaç madde)"
-              aria-label="Günlük başlangıç ayarı"
+              title={t("Günlük başlangıç ayarı (kaç madde)")}
+              aria-label={t("Günlük başlangıç ayarı (kaç madde)")}
               aria-expanded={showLaunchSettings}
             >
               <Settings2 size={12} />
@@ -357,7 +383,7 @@ export default function MentorPage() {
             {showLaunchSettings && (
               <div className="absolute right-0 top-7 z-20 w-40 rounded-xl border border-border bg-surface p-2 shadow-xl">
                 <p className="text-[10px] text-text-muted px-1 mb-1">
-                  Kaç madde?
+                  {t("Kaç madde?")}
                 </p>
                 <div className="flex gap-1">
                   {LAUNCH_COUNTS.map((n) => (
@@ -414,7 +440,7 @@ export default function MentorPage() {
           </ol>
         ) : (
           <p className="text-xs text-text-muted">
-            {error ? "Oluşturulamadı — yenile'ye bas." : "Hazırlanıyor..."}
+            {error ? t("Oluşturulamadı — yenile'ye bas.") : t("Hazırlanıyor...")}
           </p>
         )}
       </div>
@@ -424,11 +450,11 @@ export default function MentorPage() {
         <div className="flex items-start justify-between gap-2 mb-2">
           <h3 className="text-sm font-semibold text-text flex items-center gap-1.5">
             <Timer size={14} className="text-warning" />
-            İlk adımlar
+            {t("İlk adımlar")}
           </h3>
           {firstSteps && firstSteps.taskId === selectedTask?.id && (
             <span className="text-[10px] text-text-muted tabular-nums">
-              ~{stepMinutes} dk/adım · {firstSteps.steps.length} adım
+              {t("~{0} dk/adım · {1} adım", stepMinutes, firstSteps.steps.length)}
             </span>
           )}
         </div>
@@ -460,9 +486,9 @@ export default function MentorPage() {
                 )
               }
               className="w-14 px-2 py-1 rounded-md bg-background border border-border text-[10px] text-text tabular-nums"
-              aria-label="Süre (dakika)"
+              aria-label={t("Süre (dakika)")}
             />
-            <span className="text-[10px] text-text-muted">dk</span>
+            <span className="text-[10px] text-text-muted">{t("dk")}</span>
           </span>
         </div>
 
@@ -475,7 +501,7 @@ export default function MentorPage() {
             }}
             className="flex-1 min-w-0 px-2.5 py-2 rounded-lg bg-background border border-border text-xs text-text focus:outline-none focus:ring-2 focus:ring-primary/40"
           >
-            <option value="">Görev seç...</option>
+            <option value="">{t("Görev seç...")}</option>
             {tasks
               .filter((t) => t.status !== "completed")
               .map((t) => (
@@ -494,13 +520,13 @@ export default function MentorPage() {
             ) : (
               <Sparkles size={12} />
             )}
-            Adımları üret
+            {t("Adımları üret")}
           </button>
         </div>
 
         {selectedTask?.firstAction && (
           <p className="text-[11px] text-text-muted mt-2 truncate">
-            Kayıtlı ilk adım: {selectedTask.firstAction}
+            {t("Kayıtlı ilk adım: {0}", selectedTask.firstAction)}
           </p>
         )}
 
@@ -508,7 +534,9 @@ export default function MentorPage() {
           <div className="mt-3 space-y-2">
             <div className="flex items-center justify-between gap-2">
               <p className="text-[10px] uppercase tracking-wide text-text-muted">
-                {firstSteps.source === "ai" ? "AI önerisi" : "Yerel öneri"}
+                {firstSteps.source === "ai"
+                  ? t("AI önerisi")
+                  : t("Yerel öneri")}
               </p>
               <div className="flex gap-2 text-[10px]">
                 <button
@@ -517,13 +545,13 @@ export default function MentorPage() {
                   }
                   className="text-primary hover:underline"
                 >
-                  Tümünü seç
+                  {t("Tümünü seç")}
                 </button>
                 <button
                   onClick={() => setPickedSteps([])}
                   className="text-text-muted hover:text-text"
                 >
-                  Temizle
+                  {t("Temizle")}
                 </button>
               </div>
             </div>
@@ -561,13 +589,13 @@ export default function MentorPage() {
                 disabled={pickedSteps.length === 0}
                 className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-primary text-white text-xs font-medium hover:bg-primary/90 transition-colors disabled:opacity-40"
               >
-                Seçilenleri alt görev ekle ({pickedSteps.length})
+                {t("Seçilenleri alt görev ekle ({0})", pickedSteps.length)}
               </button>
               <button
                 onClick={applyFirstAction}
                 className="px-3 py-2 rounded-lg bg-background border border-border text-xs text-text-muted hover:text-text transition-colors"
               >
-                İlk adımı kaydet
+                {t("İlk adımı kaydet")}
               </button>
             </div>
             {stepsNote && (
@@ -581,10 +609,12 @@ export default function MentorPage() {
       <div className="rounded-2xl border border-border bg-surface p-4">
         <h3 className="text-sm font-semibold text-text flex items-center gap-1.5 mb-2">
           <History size={14} className="text-text-muted" />
-          Bugünün kontrolleri
+          {t("Bugünün kontrolleri")}
         </h3>
         {checks.length === 0 ? (
-          <p className="text-xs text-text-muted">Bugün henüz kontrol yok.</p>
+          <p className="text-xs text-text-muted">
+            {t("Bugün henüz kontrol yok.")}
+          </p>
         ) : (
           <div className="space-y-2">
             {checks.map((check) => (
@@ -599,14 +629,16 @@ export default function MentorPage() {
                       check.status === "answered" ? "text-success" : "text-warning"
                     }
                   >
-                    {check.status === "answered" ? "yanıtlandı" : "bekliyor"}
+                    {check.status === "answered"
+                      ? t("yanıtlandı")
+                      : t("bekliyor")}
                   </span>
                   {check.response && <span>· {check.response}</span>}
                 </div>
                 <p className="text-xs text-text mt-0.5 whitespace-pre-line">{check.message}</p>
                 {check.responseNote && (
                   <p className="text-[11px] text-text-muted mt-0.5">
-                    Notun: {check.responseNote}
+                    {t("Notun: {0}", check.responseNote)}
                   </p>
                 )}
               </div>
@@ -620,18 +652,23 @@ export default function MentorPage() {
         <div className="flex items-center justify-between mb-2">
           <h3 className="text-sm font-semibold text-text flex items-center gap-1.5">
             <Activity size={14} className="text-primary" />
-            Bugünkü aktivite
+            {t("Bugünkü aktivite")}
           </h3>
           {summary && (
             <span className="text-[10px] text-text-muted tabular-nums">
-              odak {summary.focusMinutes}dk · dinlenme {summary.restMinutes}dk
+              {t(
+                "odak {0}dk · dinlenme {1}dk",
+                summary.focusMinutes,
+                summary.restMinutes,
+              )}
             </span>
           )}
         </div>
         {activities.length === 0 ? (
           <p className="text-xs text-text-muted">
-            Henüz aktivite bildirilmedi. Kontrollerde verdiğin cevaplar burada
-            listelenir.
+            {t(
+              "Henüz aktivite bildirilmedi. Kontrollerde verdiğin cevaplar burada listelenir.",
+            )}
           </p>
         ) : (
           <div className="space-y-1.5">
@@ -658,6 +695,10 @@ export default function MentorPage() {
           </div>
         )}
       </div>
+      <MentorQuickSettings
+        open={settingsOpen}
+        onOpenChange={setSettingsOpen}
+      />
     </div>
   );
 }

@@ -7,7 +7,8 @@ import {
   signInWithPopup,
 } from "firebase/auth";
 import { auth, googleProvider, FIREBASE_CONFIGURED } from "@/services/firebase";
-import { Clock } from "lucide-react";
+import BrandMark from "@/components/ui/BrandMark";
+import { useI18n } from "@/i18n";
 
 function GoogleIcon() {
   return (
@@ -59,6 +60,7 @@ function firebaseErrorMessage(code: string | undefined): string {
 
 export default function LoginPage() {
   const { loginWithEmail, loginWithGoogle } = useAuth();
+  const { t } = useI18n();
   const [mode, setMode] = useState<"login" | "register">("login");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -154,24 +156,22 @@ export default function LoginPage() {
       <div className="panel glow-edge animate-enter grid w-full max-w-5xl overflow-hidden lg:grid-cols-[1.04fr_1fr]">
         <div className="p-6 sm:p-10">
           <div className="mb-8 flex items-center gap-3">
-            <div className="flex size-11 items-center justify-center rounded-2xl bg-[linear-gradient(150deg,var(--primary),color-mix(in_oklab,var(--primary)_55%,var(--primary-bright)))] shadow-[0_16px_34px_-16px_var(--primary)]">
-              <Clock size={20} strokeWidth={2.2} className="text-primary-foreground" />
-            </div>
+            <BrandMark className="size-11" />
             <div>
               <p className="text-[17px] font-semibold tracking-tight text-text">
                 Adaptime
               </p>
               <p className="text-[11.5px] text-text-muted">
-                ADHD dostu rutin asistanı
+                {t("ADHD dostu rutin asistanı")}
               </p>
             </div>
           </div>
 
           <h1 className="text-[26px] font-semibold leading-tight tracking-tight text-text sm:text-[30px]">
-            {mode === "login" ? "Tekrar hoş geldin." : "Bugün başla."}
+            {mode === "login" ? t("Tekrar hoş geldin.") : t("Bugün başla.")}
           </h1>
           <p className="mt-2 mb-7 text-[13.5px] leading-relaxed text-text-muted">
-            Planını kur, odağını koru, günü kapat. Fazlası yok.
+            {t("Planını kur, odağını koru, günü kapat. Fazlası yok.")}
           </p>
 
         {FIREBASE_CONFIGURED && (
@@ -179,7 +179,7 @@ export default function LoginPage() {
             <div className="flex justify-center">
               {isGoogleLoading ? (
                 <div className="text-sm text-text-muted py-3">
-                  Google ile bağlanılıyor...
+                  {t("Google ile bağlanılıyor...")}
                 </div>
               ) : (
                 <button
@@ -187,13 +187,13 @@ export default function LoginPage() {
                   className="ghost-btn w-full py-3.5 text-[13.5px] font-medium"
                 >
                   <GoogleIcon />
-                  Google ile Giriş Yap
+                  {t("Google ile Giriş Yap")}
                 </button>
               )}
             </div>
             <div className="flex items-center gap-3 my-4">
               <div className="flex-1 h-px bg-border" />
-              <span className="text-xs text-text-muted">veya</span>
+              <span className="text-xs text-text-muted">{t("veya")}</span>
               <div className="flex-1 h-px bg-border" />
             </div>
           </div>
@@ -211,7 +211,7 @@ export default function LoginPage() {
                   : "text-text-muted hover:text-text"
               }`}
             >
-              {m === "login" ? "Giriş Yap" : "Kayıt Ol"}
+              {m === "login" ? t("Giriş Yap") : t("Kayıt Ol")}
             </button>
           ))}
         </div>
@@ -223,7 +223,7 @@ export default function LoginPage() {
           {mode === "register" && (
             <div>
               <label className="text-xs text-text-muted mb-1 block">
-                Adınız
+                {t("Adınız")}
               </label>
               <input
                 type="text"
@@ -239,7 +239,7 @@ export default function LoginPage() {
 
           <div>
             <label className="text-xs text-text-muted mb-1 block">
-              E-posta
+              {t("E-posta")}
             </label>
             <input
               type="email"
@@ -253,7 +253,9 @@ export default function LoginPage() {
           </div>
 
           <div>
-            <label className="text-xs text-text-muted mb-1 block">Şifre</label>
+            <label className="text-xs text-text-muted mb-1 block">
+              {t("Şifre")}
+            </label>
             <input
               type="password"
               value={password}
@@ -269,7 +271,7 @@ export default function LoginPage() {
           {mode === "register" && (
             <div>
               <label className="text-xs text-text-muted mb-1 block">
-                Şifre (Tekrar)
+                {t("Şifre (tekrar)")}
               </label>
               <input
                 type="password"
@@ -292,15 +294,17 @@ export default function LoginPage() {
             className="tap w-full rounded-2xl bg-[linear-gradient(135deg,var(--primary),color-mix(in_oklab,var(--primary)_74%,var(--primary-bright)))] py-3 font-semibold text-primary-foreground shadow-[0_14px_30px_-14px_var(--primary)] hover:brightness-105 disabled:opacity-50"
           >
             {isLoading
-              ? "Giriş yapılıyor..."
+              ? t("Giriş yapılıyor...")
               : mode === "login"
-                ? "Giriş Yap"
-                : "Hesap Oluştur"}
+                ? t("Giriş Yap")
+                : t("Hesap Oluştur")}
           </button>
 
           {!FIREBASE_CONFIGURED && (
             <p className="text-xs text-text-muted text-center">
-              Firebase yapılandırması eksik olduğu için giriş kapalı.
+              {t(
+                "Firebase yapılandırması eksik olduğu için giriş kapalı.",
+              )}
             </p>
           )}
         </form>
@@ -310,17 +314,18 @@ export default function LoginPage() {
         <div className="login-stage relative hidden lg:block">
           <div className="relative z-10 flex h-full min-h-[600px] flex-col justify-between p-10 text-white">
             <p className="text-[10.5px] font-semibold uppercase tracking-[0.24em] text-white/55">
-              Sakin · Net · Nazik
+              {t("Sakin · Net · Nazik")}
             </p>
             <div>
               <h2 className="display text-white">
-                Günü değil,
+                {t("Günü değil,")}
                 <br />
-                ritmini kur.
+                {t("ritmini kur.")}
               </h2>
               <p className="mt-4 max-w-xs text-[13.5px] leading-relaxed text-white/75">
-                Karmaşık panolar yok. Sadece bugün, sıradaki adım ve seni
-                yormayan bir akış.
+                {t(
+                  "Karmaşık panolar yok. Sadece bugün, sıradaki adım ve seni yormayan bir akış.",
+                )}
               </p>
               <div className="mt-7 flex flex-wrap items-center gap-2">
                 {["Odak", "Rutin", "Günlük"].map((tag) => (
@@ -328,7 +333,7 @@ export default function LoginPage() {
                     key={tag}
                     className="rounded-full border border-white/20 bg-white/12 px-3 py-1.5 text-[11.5px] font-medium text-white/90 backdrop-blur-sm"
                   >
-                    {tag}
+                    {t(tag)}
                   </span>
                 ))}
               </div>

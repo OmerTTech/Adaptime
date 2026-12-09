@@ -29,6 +29,7 @@ import { useFocusGuard } from "@/hooks/useFocusGuard";
 import { useNotificationAction } from "@/hooks/useNotificationAction";
 import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 import { useI18n } from "@/i18n";
+import BrandMark from "@/components/ui/BrandMark";
 import OClock from "@/components/clock/OClock";
 import DigitalClock from "@/components/clock/DigitalClock";
 import TimelineView from "@/components/timeline/TimelineView";
@@ -74,7 +75,6 @@ import {
   BookOpen,
   BrainCircuit,
   ChartBar,
-  Clock,
   Focus,
   House,
   LogOut,
@@ -117,7 +117,7 @@ function greeting(t: (key: "greeting.night" | "greeting.morning" | "greeting.day
 export default function TodayPage() {
   const { user, token, logout } = useAuth();
   const { theme, toggle: toggleTheme } = useTheme();
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const dispatch = useAppDispatch();
   const viewMode = useAppSelector((state) => state.ui.viewMode);
   const page = useAppSelector((state) => state.ui.activePage);
@@ -335,7 +335,7 @@ export default function TodayPage() {
   );
 
   const today = new Date();
-  const dateStr = today.toLocaleDateString("tr-TR", {
+  const dateStr = today.toLocaleDateString(locale, {
     weekday: "long",
     year: "numeric",
     month: "long",
@@ -397,9 +397,9 @@ export default function TodayPage() {
   return (
     <div className="app-shell">
       {/* Sol cam ray — masaüstünde yüzen dikey gezinme */}
-      <aside className="rail" aria-label="Ana gezinme">
-        <div className="rail-brand" aria-hidden="true">
-          <Clock size={20} strokeWidth={2.2} />
+      <aside className="rail" aria-label={t("Ana gezinme")}>
+        <div className="rail-brand rail-brand-mark" aria-hidden="true">
+          <BrandMark className="size-full" alt="" />
         </div>
         {NAV.map(({ page: p, labelKey, icon: Icon }) => (
           <button
@@ -418,11 +418,11 @@ export default function TodayPage() {
           <button
             onClick={toggleTheme}
             className="rail-item tap"
-            title="Açık / koyu tema"
-            aria-label="Temayı değiştir"
+            title={t("Açık / koyu tema")}
+            aria-label={t("Temayı değiştir")}
           >
             {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
-            <span>Tema</span>
+            <span>{t("Tema")}</span>
           </button>
           {user && <Avatar user={user} size={36} />}
           <button
@@ -439,8 +439,8 @@ export default function TodayPage() {
       <div className="app-main">
         {/* Mobil üst şerit */}
         <header className="topbar">
-          <div className="rail-brand !mb-0 !size-10" aria-hidden="true">
-            <Clock size={18} strokeWidth={2.2} />
+          <div className="rail-brand rail-brand-mark !mb-0 !size-10" aria-hidden="true">
+            <BrandMark className="size-full" alt="" />
           </div>
           <div className="min-w-0">
             <p className="text-[15px] font-semibold leading-tight tracking-tight text-text">
@@ -458,7 +458,7 @@ export default function TodayPage() {
           <button
             onClick={toggleTheme}
             className="tap grid size-10 place-items-center rounded-full bg-surface text-text-muted hover:text-text"
-            aria-label="Temayı değiştir"
+            aria-label={t("Temayı değiştir")}
           >
             {theme === "dark" ? <Sun size={17} /> : <Moon size={17} />}
           </button>
@@ -472,8 +472,9 @@ export default function TodayPage() {
         {syncConflict && (
           <div className="mb-4 flex flex-wrap items-center gap-2 px-3 py-2 rounded-xl bg-warning/10 border border-warning/40 text-[11px] text-text">
             <span className="flex-1 min-w-[12rem] leading-snug">
-              Bu plan başka bir cihazda değişti. Otomatik kayıt, sen karar verene
-              kadar durduruldu.
+              {t(
+                "Bu plan başka bir cihazda değişti. Otomatik kayıt, sen karar verene kadar durduruldu.",
+              )}
             </span>
             {describeConflict(syncConflictDiff) && (
               <span className="basis-full leading-snug text-text-muted">
@@ -499,8 +500,12 @@ export default function TodayPage() {
             <WifiOff size={12} className="shrink-0 text-warning" />
             <span className="flex-1 leading-snug">
               {online
-                ? "Değişiklikler gönderilemedi — bağlantı gelince tekrar denenecek."
-                : "Çevrimdışısın — değişiklikler bu cihazda saklanıyor, bağlantı gelince gönderilecek."}
+                ? t(
+                    "Değişiklikler gönderilemedi — bağlantı gelince tekrar denenecek.",
+                  )
+                : t(
+                    "Çevrimdışısın — değişiklikler bu cihazda saklanıyor, bağlantı gelince gönderilecek.",
+                  )}
             </span>
           </div>
         )}

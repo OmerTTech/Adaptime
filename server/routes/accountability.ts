@@ -120,6 +120,34 @@ router.put("/settings", authMiddleware, async (req: AuthRequest, res) => {
     }
     if (typeof body.restReason === "string") settings.restReason = body.restReason;
 
+    if (body.appearance && typeof body.appearance === "object") {
+      const a = body.appearance as any;
+      const cur = ((settings as any).appearance ?? {}) as any;
+      const next: any = { ...cur };
+      if (a.theme === "light" || a.theme === "dark") next.theme = a.theme;
+      if (["indigo", "forest", "ocean", "sand", "berry", "custom"].includes(a.palette)) {
+        next.palette = a.palette;
+      }
+      if (typeof a.glassOpacity === "number" && Number.isFinite(a.glassOpacity)) {
+        next.glassOpacity = Math.min(100, Math.max(20, Math.round(a.glassOpacity)));
+      }
+      if (a.customTheme === null) {
+        next.customTheme = null;
+      } else if (a.customTheme && typeof a.customTheme === "object") {
+        const hex = (v: unknown) =>
+          typeof v === "string" && /^#[0-9a-fA-F]{6}$/.test(v) ? v : null;
+        const primary = hex(a.customTheme.primary);
+        const background = hex(a.customTheme.background);
+        const surface = hex(a.customTheme.surface);
+        const accent = hex(a.customTheme.accent);
+        if (primary && background && surface && accent) {
+          next.customTheme = { primary, background, surface, accent };
+        }
+      }
+      (settings as any).appearance = next;
+      settings.markModified("appearance");
+    }
+
     await settings.save();
 
     res.json({

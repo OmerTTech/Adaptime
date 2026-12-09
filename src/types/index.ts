@@ -202,6 +202,18 @@ export type MentorAction =
   | "skip"
   | "report";
 
+export interface AppearanceSettings {
+  theme?: "light" | "dark";
+  palette?: "indigo" | "forest" | "ocean" | "sand" | "berry" | "custom";
+  glassOpacity?: number;
+  customTheme?: {
+    primary: string;
+    background: string;
+    surface: string;
+    accent: string;
+  } | null;
+}
+
 export interface MentorSettings {
   enabled: boolean;
   timezone: string;
@@ -219,6 +231,8 @@ export interface MentorSettings {
   aiEnabled: boolean;
   restUntil: number | null;
   restReason: string | null;
+  /** Cihazlar arası senkronlanan görünüm tercihleri. */
+  appearance?: AppearanceSettings | null;
 }
 
 export interface MentorCheck {

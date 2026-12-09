@@ -6,6 +6,13 @@ import { loadTodayRoutine, resetRoutine } from "@/store/slices/routineSlice";
 import { setProgressiveLists, setSeriousMode } from "@/store/slices/uiSlice";
 import { saveMentorSettings } from "@/store/slices/mentorSlice";
 import { useTheme, type Palette as PaletteName } from "@/contexts/ThemeContext";
+import {
+  luminance,
+  normaliseCustomTheme,
+  withAlpha,
+  type CustomTheme,
+} from "@/services/customTheme";
+import { suggestThemes, type ThemeProposal } from "@/services/themeProposals";
 import { LANGUAGES, useI18n } from "@/i18n";
 import {
   API_URL,
@@ -65,6 +72,7 @@ import {
   Play,
   Settings,
   Share,
+  Sparkles,
   Trash2,
   Timer,
   Trophy,
@@ -84,6 +92,59 @@ const SOUND_EVENTS: { event: SoundEvent; label: string }[] = [
 
 function soundLabel(id: SoundId): string {
   return SOUND_OPTIONS.find((o) => o.id === id)?.label ?? id;
+}
+
+/** Özel tema renk seçicisi. */
+function ColorField({
+  label,
+  value,
+  onChange,
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <label className="flex items-center gap-2 text-[11px] text-text cursor-pointer">
+      <input
+        type="color"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className="size-8 cursor-pointer rounded-lg border border-border bg-transparent p-0.5"
+        aria-label={label}
+      />
+      {label}
+    </label>
+  );
+}
+
+/** Tema önerisinin küçük görsel önizlemesi. */
+function ProposalPreview({ theme }: { theme: CustomTheme }) {
+  return (
+    <div
+      className="rounded-lg p-2 flex flex-col gap-1.5"
+      style={{ background: theme.background }}
+    >
+      <div
+        className="rounded-md h-6 w-full"
+        style={{ background: withAlpha(theme.surface, 0.7) }}
+      />
+      <div className="flex items-center gap-1">
+        <span
+          className="size-3 rounded-full"
+          style={{ background: theme.primary }}
+        />
+        <span
+          className="size-3 rounded-full"
+          style={{ background: theme.accent }}
+        />
+        <span
+          className="h-1.5 flex-1 rounded-full"
+          style={{ background: withAlpha(theme.primary, 0.35) }}
+        />
+      </div>
+    </div>
+  );
 }
 
 /** Seçili kontrol saatlerini "11:00–14:00, 18:00–21:00" gibi özetler. */
@@ -162,6 +223,14 @@ const TONES: { value: MentorTone; label: string; hint: string }[] = [
   { value: "supportive", label: "Destekleyici", hint: "Sıcak ve teşvik edici" },
 ];
 
+const PALETTE_OPTIONS: { id: PaletteName; label: string; color: string }[] = [
+  { id: "indigo", label: "İndigo", color: "#6366f1" },
+  { id: "forest", label: "Orman", color: "#16a34a" },
+  { id: "ocean", label: "Okyanus", color: "#0284c7" },
+  { id: "sand", label: "Kum", color: "#d97706" },
+  { id: "berry", label: "Böğürtlen", color: "#db2777" },
+];
+
 export default function SettingsPage() {
   const { user, token, logout } = useAuth();
   const dispatch = useAppDispatch();
@@ -174,6 +243,14 @@ export default function SettingsPage() {
     setContrast,
     colorblind,
     setColorblind,
+    glassOpacity,
+    setGlassOpacity,
+    customTheme,
+    savedCustomTheme,
+    previewCustomTheme,
+    saveCustomTheme,
+    revertCustomTheme,
+    resetCustomTheme,
   } = useTheme();
   const { lang, setLang, t } = useI18n();
   const settings = useAppSelector((s) => s.mentor.settings);
@@ -306,7 +383,7 @@ export default function SettingsPage() {
     backupApi
       .list(token)
       .then((res) => {
-        if (!cancelled) setBackups(res.items);
+        if (!cancelled) setBackups(res.items ?? []);
       })
       .catch(() => {
         /* çevrimdışı: liste boş kalır */
@@ -601,13 +678,49 @@ export default function SettingsPage() {
       ? [settings.timezone, ...TIMEZONES]
       : TIMEZONES;
 
+  // Özel tema: renkler seçilirken anında uygulanır, "Kaydet" kalıcı yapar.
+  const defaultCustom = useMemo(
+    () =>
+      normaliseCustomTheme({
+        primary: "#6366f1",
+        background: theme === "dark" ? "#100e15" : "#f1eee7",
+        surface: theme === "dark" ? "#2a2733" : "#fbfaf6",
+        accent: "#7e56e8",
+      }),
+    [theme],
+  );
+  const customColors = customTheme ?? defaultCustom;
+  const customDirty =
+    JSON.stringify(customTheme) !== JSON.stringify(savedCustomTheme);
+  const customPreviewText =
+    luminance(customColors.background) < 0.45 ? "#f4f3f8" : "#16151c";
+  const [proposals, setProposals] = useState<ThemeProposal[]>([]);
+
+  const selectCustom = () => {
+    if (!customTheme) previewCustomTheme(defaultCustom);
+    setPalette("custom");
+  };
+
+  const patchCustom = (patch: Partial<CustomTheme>) => {
+    previewCustomTheme({ ...customColors, ...patch });
+  };
+
+  // Üç uyumlu öneri üretir; her basışta tonlar biraz kayar.
+  const suggestCustom = () => {
+    setProposals((prev) =>
+      suggestThemes(customColors, ((prev.length + 1) * 0.618) % 1),
+    );
+  };
+
   return (
     <div className="mx-auto max-w-2xl space-y-5 pt-2 lg:pt-8">
       <PageHeader
-        eyebrow="Ayarlar"
-        title="Senin alanın."
+        eyebrow={t("Ayarlar")}
+        title={t("Senin alanın.")}
         icon={Settings}
-        description="Hesap, mentor, bildirim ve görünüm ayarların — hepsi tek yerde, sakin sakin."
+        description={t(
+          "Hesap, mentor, bildirim ve görünüm ayarların — hepsi tek yerde, sakin sakin.",
+        )}
       />
 
       <div className="p-4 rounded-2xl bg-surface border border-border">
@@ -649,15 +762,19 @@ export default function SettingsPage() {
             <Trophy size={14} className="text-warning" />
             <span className="text-xs font-medium text-text">İlerleme</span>
             <span className="ml-auto text-[11px] text-text-muted">
-              Seviye {game.level.index} · {game.level.name}
+              {t("Seviye {0} · {1}", game.level.index, t(game.level.name))}
             </span>
           </div>
           <div className="mt-1.5 flex items-baseline justify-between text-[10px] text-text-muted">
             <span className="tabular-nums">{game.xp} puan (son 30 gün)</span>
             <span>
               {game.level.next
-                ? `${game.level.next - game.xp} puan → ${game.level.nextName}`
-                : "En yüksek seviye"}
+                ? t(
+                    "{0} puan → {1}",
+                    game.level.next - game.xp,
+                    t(game.level.nextName ?? ""),
+                  )
+                : t("En yüksek seviye")}
             </span>
           </div>
           <div className="mt-1 h-1.5 bg-border rounded-full overflow-hidden">
@@ -678,7 +795,7 @@ export default function SettingsPage() {
                   title={`${badge.name}: ${badge.description}`}
                   className="text-[10px] px-1.5 py-0.5 rounded-md bg-background border border-border text-text-muted"
                 >
-                  {badge.icon} {badge.name}
+                  {badge.icon} {t(badge.name)}
                 </span>
               ))}
             </div>
@@ -806,9 +923,14 @@ export default function SettingsPage() {
             <p className="text-xs text-text">AI mesajları (Gemini)</p>
             <p className="text-[10px] text-text-muted">
               {ai
-                ? `${ai.model} · ${ai.availableKeys}/${ai.configuredKeys} anahtar kullanılabilir`
-                : "Sunucudan durum alınamadı"}
-              {ai?.blockedUntil ? " · kota nedeniyle geçici kapalı" : ""}
+                ? t(
+                    "{0} · {1}/{2} anahtar kullanılabilir",
+                    ai.model,
+                    ai.availableKeys,
+                    ai.configuredKeys,
+                  )
+                : t("Sunucudan durum alınamadı")}
+              {ai?.blockedUntil ? t(" · kota nedeniyle geçici kapalı") : ""}
             </p>
           </div>
           <button
@@ -1151,23 +1273,33 @@ export default function SettingsPage() {
             onClick={toggle}
             className="px-4 py-2 rounded-xl bg-primary text-white hover:bg-primary/90 transition-colors text-sm font-medium"
           >
-            {theme === "dark" ? "Aydınlık Moda Geç" : "Karanlık Moda Geç"}
+            {theme === "dark" ? t("Aydınlık Moda Geç") : t("Karanlık Moda Geç")}
           </button>
+        </div>
+
+        <div className="mt-4">
+          <div className="flex items-center justify-between text-xs text-text-muted mb-1">
+            <span>{t("Pencere şeffaflığı")}</span>
+            <span className="tabular-nums">{glassOpacity}%</span>
+          </div>
+          <input
+            type="range"
+            min={20}
+            max={100}
+            value={glassOpacity}
+            onChange={(e) => setGlassOpacity(Number(e.target.value))}
+            className="w-full accent-[var(--primary)]"
+          />
+          <p className="text-[10px] text-text-muted mt-1">
+            {t("Cam panellerin bulanıklığını ve saydamlığını ayarlar.")}
+          </p>
         </div>
 
         <p className="text-[11px] text-text-muted mt-3 mb-1.5">
           {t("settings.palette")}
         </p>
         <div className="flex flex-wrap gap-1.5">
-          {(
-            [
-              { id: "indigo", label: "İndigo", color: "#6366f1" },
-              { id: "forest", label: "Orman", color: "#16a34a" },
-              { id: "ocean", label: "Okyanus", color: "#0284c7" },
-              { id: "sand", label: "Kum", color: "#d97706" },
-              { id: "berry", label: "Böğürtlen", color: "#db2777" },
-            ] as { id: PaletteName; label: string; color: string }[]
-          ).map((item) => (
+          {PALETTE_OPTIONS.map((item) => (
             <button
               key={item.id}
               onClick={() => setPalette(item.id)}
@@ -1182,10 +1314,170 @@ export default function SettingsPage() {
                 className="size-3 rounded-full"
                 style={{ backgroundColor: item.color }}
               />
-              {item.label}
+              {t(item.label)}
             </button>
           ))}
+          <button
+            onClick={selectCustom}
+            aria-pressed={palette === "custom"}
+            className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-[11px] transition-colors ${
+              palette === "custom"
+                ? "border-primary bg-primary/10 text-text"
+                : "border-border text-text-muted hover:text-text"
+            }`}
+          >
+            <span
+              className="size-3 rounded-full ring-1 ring-inset ring-white/25"
+              style={{
+                background: `linear-gradient(135deg, ${customColors.primary}, ${customColors.background})`,
+              }}
+            />
+            {t("Özel")}
+          </button>
         </div>
+
+        {palette === "custom" && (
+          <div className="mt-3 rounded-xl border border-border bg-background/70 p-3">
+            <div className="flex items-start justify-between gap-2">
+              <p className="text-xs font-medium text-text">
+                {t("Özel tema")}
+              </p>
+              {customDirty && (
+                <span className="text-[10px] text-warning shrink-0">
+                  {t("Kaydedilmemiş değişiklik var.")}
+                </span>
+              )}
+            </div>
+            <p className="text-[10px] text-text-muted mt-0.5 leading-snug">
+              {t(
+                "Renkler tüm uygulamaya anında uygulanır; beğenmezsen Kaydet'e basmadan geri dönebilirsin.",
+              )}
+            </p>
+            <div className="mt-2.5 grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2">
+              <ColorField
+                label={t("Ana renk")}
+                value={customColors.primary}
+                onChange={(value) => patchCustom({ primary: value })}
+              />
+              <ColorField
+                label={t("Arka plan")}
+                value={customColors.background}
+                onChange={(value) => patchCustom({ background: value })}
+              />
+              <ColorField
+                label={t("Kart rengi")}
+                value={customColors.surface}
+                onChange={(value) => patchCustom({ surface: value })}
+              />
+              <ColorField
+                label={t("Vurgu ışığı")}
+                value={customColors.accent}
+                onChange={(value) => patchCustom({ accent: value })}
+              />
+            </div>
+            <p className="text-[10px] text-text-muted mt-1 leading-snug">
+              {t(
+                "Dört renk birbirinden bağımsızdır: zemini değiştirmek kart rengini ya da ışığı değiştirmez. Kartlar yarı saydam ve bulanık kalır.",
+              )}
+            </p>
+
+            {/* Küçük önizleme: renkler kaydedilmeden önce nasıl durduğunu gösterir */}
+            <div
+              className="mt-2.5 flex items-center gap-2 rounded-lg border p-2"
+              style={{
+                background: customColors.background,
+                borderColor: `color-mix(in oklab, ${customPreviewText} 14%, transparent)`,
+              }}
+            >
+              <div
+                className="flex flex-1 items-center gap-2 rounded-md p-1.5"
+                style={{
+                  background: withAlpha(customColors.surface, 0.7),
+                  border: `1px solid color-mix(in oklab, ${customPreviewText} 12%, transparent)`,
+                  backdropFilter: "blur(10px)",
+                }}
+              >
+                <span
+                  className="size-6 shrink-0 rounded-md"
+                  style={{ background: customColors.primary }}
+                />
+                <span
+                  className="size-3 shrink-0 rounded-full"
+                  style={{ background: customColors.accent }}
+                />
+                <span
+                  className="h-2 flex-1 rounded-full"
+                  style={{
+                    background: `color-mix(in oklab, ${customColors.primary} 45%, transparent)`,
+                  }}
+                />
+              </div>
+              <span
+                className="text-[10px] shrink-0"
+                style={{ color: customPreviewText }}
+              >
+                {t("Önizleme")}
+              </span>
+            </div>
+
+            {/* AI önerisi: 3 uyumlu tema, seç ve kaydet */}
+            <div className="mt-2.5 flex items-center justify-between gap-2">
+              <p className="text-[11px] text-text-muted">
+                {t("Renkleri AI tamamlasın")}
+              </p>
+              <button
+                onClick={suggestCustom}
+                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-primary/35 bg-primary/10 text-primary text-[11px] font-medium hover:bg-primary/20 transition-colors"
+              >
+                <Sparkles size={12} />
+                {proposals.length > 0 ? t("Yeni öneriler") : t("AI önerisi al")}
+              </button>
+            </div>
+            {proposals.length > 0 && (
+              <div className="mt-2 grid grid-cols-1 sm:grid-cols-3 gap-2">
+                {proposals.map((proposal) => (
+                  <button
+                    key={proposal.id}
+                    onClick={() => previewCustomTheme(proposal.theme)}
+                    className="text-left rounded-xl border border-border p-2 hover:border-primary/50 transition-colors"
+                  >
+                    <ProposalPreview theme={proposal.theme} />
+                    <span className="block text-[11px] text-text mt-1.5">
+                      {t(proposal.name)}
+                    </span>
+                    <span className="block text-[10px] text-text-muted">
+                      {t("Seç ve önizle")}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            )}
+
+            <div className="mt-2.5 flex flex-wrap gap-1.5">
+              <button
+                onClick={saveCustomTheme}
+                disabled={!customDirty}
+                className="px-3 py-1.5 rounded-lg bg-primary text-primary-foreground text-[11px] font-medium hover:bg-primary-hover transition-colors disabled:opacity-40"
+              >
+                {customDirty ? t("Kaydet") : t("Kaydedildi")}
+              </button>
+              {customDirty && (
+                <button
+                  onClick={revertCustomTheme}
+                  className="px-3 py-1.5 rounded-lg border border-border text-[11px] text-text-muted hover:text-text transition-colors"
+                >
+                  {t("Geri al")}
+                </button>
+              )}
+              <button
+                onClick={resetCustomTheme}
+                className="px-3 py-1.5 rounded-lg border border-border text-[11px] text-text-muted hover:text-text transition-colors"
+              >
+                {t("Varsayılana dön")}
+              </button>
+            </div>
+          </div>
+        )}
 
         <label className="mt-3 pt-3 border-t border-border flex items-start gap-2.5 cursor-pointer">
           <input

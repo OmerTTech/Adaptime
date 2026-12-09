@@ -31,11 +31,44 @@ export interface ISummarySettings {
   weekly: boolean;
 }
 
+export interface IAppearanceSettings {
+  theme?: "light" | "dark";
+  palette?: "indigo" | "forest" | "ocean" | "sand" | "berry" | "custom";
+  glassOpacity?: number;
+  customTheme?: {
+    primary: string;
+    background: string;
+    surface: string;
+    accent: string;
+  } | null;
+}
+
 const summarySettingsSchema = new Schema<ISummarySettings>(
   {
     morning: { type: Boolean, default: true },
     evening: { type: Boolean, default: true },
     weekly: { type: Boolean, default: true },
+  },
+  { _id: false },
+);
+
+const appearanceSchema = new Schema<IAppearanceSettings>(
+  {
+    theme: { type: String, enum: ["light", "dark"] },
+    palette: {
+      type: String,
+      enum: ["indigo", "forest", "ocean", "sand", "berry", "custom"],
+    },
+    glassOpacity: { type: Number, min: 20, max: 100 },
+    customTheme: {
+      type: {
+        primary: String,
+        background: String,
+        surface: String,
+        accent: String,
+      },
+      default: null,
+    },
   },
   { _id: false },
 );
@@ -60,6 +93,8 @@ export interface IMentorSettings extends Document {
   lastMentorSlot?: string | null;
   lastMentorAt?: number | null;
   dailyLaunch?: IDailyLaunch | null;
+  /** Görünüm tercihleri (cihazlar arası senkron). */
+  appearance?: IAppearanceSettings | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -98,6 +133,7 @@ const mentorSettingsSchema = new Schema<IMentorSettings>(
       },
       default: null,
     },
+    appearance: { type: appearanceSchema, default: null },
   },
   { timestamps: true },
 );

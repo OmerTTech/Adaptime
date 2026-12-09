@@ -1,11 +1,11 @@
-/* ================================================================
-   ADAPTIME — "Sakin Cam" tasarım dili (v3)
-   Referans: visionOS / iOS 26 cam paneller, krem kâğıt zemin,
-   yumuşak koyu, geniş boşluk, büyük yuvarlaklık, sessiz hareket.
-   Bu dosya index.css'ten SONRA yüklenir; mevcut değişkenleri ezer.
+﻿/* ================================================================
+   ADAPTIME â€” "Sakin Cam" tasarÄ±m dili (v3)
+   Referans: visionOS / iOS 26 cam paneller, krem kÃ¢ÄŸÄ±t zemin,
+   yumuÅŸak koyu, geniÅŸ boÅŸluk, bÃ¼yÃ¼k yuvarlaklÄ±k, sessiz hareket.
+   Bu dosya index.css'ten SONRA yÃ¼klenir; mevcut deÄŸiÅŸkenleri ezer.
    ================================================================ */
 
-/* ---------- Açık tema: krem kâğıt ---------- */
+/* ---------- AÃ§Ä±k tema: krem kÃ¢ÄŸÄ±t ---------- */
 :root {
   --background: #f1eee7;
   --foreground: #1f1c19;
@@ -70,14 +70,14 @@
   --shadow-lift:
     0 36px 90px -40px rgba(46, 38, 30, 0.34),
     0 10px 26px -14px rgba(46, 38, 30, 0.14);
-  /* Küçük kartların hover'ı: dinlenme gölgesinin bir tık üstü —
-     hafifçe belirginleşir, ağırlaşmaz. */
+  /* KÃ¼Ã§Ã¼k kartlarÄ±n hover'Ä±: dinlenme gÃ¶lgesinin bir tÄ±k Ã¼stÃ¼ â€”
+     hafifÃ§e belirginleÅŸir, aÄŸÄ±rlaÅŸmaz. */
   --shadow-hover:
     0 2px 4px rgba(32, 27, 22, 0.05),
     0 22px 44px -28px rgba(46, 38, 30, 0.46);
 
-  /* Vurgunun ikinci tonu: buton/sekme gradyanlarının öteki ucu.
-     Palet seçilince aynı aileden bir tonla değişir. */
+  /* Vurgunun ikinci tonu: buton/sekme gradyanlarÄ±nÄ±n Ã¶teki ucu.
+     Palet seÃ§ilince aynÄ± aileden bir tonla deÄŸiÅŸir. */
   --primary-soft: #8fdcbe;
   --primary-bright: #40d3a0;
 
@@ -93,7 +93,7 @@
   );
 }
 
-/* ---------- Koyu tema: gece camı ---------- */
+/* ---------- Koyu tema: gece camÄ± ---------- */
 .dark {
   --background: #100e15;
   --foreground: #f2eef7;
@@ -155,8 +155,8 @@
   --shadow-lift:
     0 40px 100px -44px rgba(0, 0, 0, 0.85),
     0 12px 30px -16px rgba(0, 0, 0, 0.5);
-  /* Küçük kartların hover'ı: dinlenme gölgesinin bir tık üstü —
-     hafifçe belirginleşir, ağırlaşmaz. */
+  /* KÃ¼Ã§Ã¼k kartlarÄ±n hover'Ä±: dinlenme gÃ¶lgesinin bir tÄ±k Ã¼stÃ¼ â€”
+     hafifÃ§e belirginleÅŸir, aÄŸÄ±rlaÅŸmaz. */
   --shadow-hover:
     0 3px 8px -4px rgba(0, 0, 0, 0.6),
     0 24px 50px -32px rgba(0, 0, 0, 0.9);
@@ -176,13 +176,13 @@
   );
 }
 
-/* ---------- Paletler cam diline bağlanır ----------
-   index.css'teki düz renk paketleri --card / --surface / --border gibi
-   tokenları opak renklere çeviriyordu: paleti olan temalarda cam yüzeyler
-   kayboluyor, koyu temada açık renk yüzeyler kalıyordu. Bu bloklar cam
-   tarifini yeniden kurar; palet yalnızca vurguyu ve ışığın tonunu değiştirir.
-   Indigo zaten cam tema varsayılanı olduğu için dokunulmaz.
-   (theme.css index.css'ten sonra yüklendiği için bu değerler kazanır.) */
+/* ---------- Paletler cam diline baÄŸlanÄ±r ----------
+   index.css'teki dÃ¼z renk paketleri --card / --surface / --border gibi
+   tokenlarÄ± opak renklere Ã§eviriyordu: paleti olan temalarda cam yÃ¼zeyler
+   kayboluyor, koyu temada aÃ§Ä±k renk yÃ¼zeyler kalÄ±yordu. Bu bloklar cam
+   tarifini yeniden kurar; palet yalnÄ±zca vurguyu ve Ä±ÅŸÄ±ÄŸÄ±n tonunu deÄŸiÅŸtirir.
+   Indigo zaten cam tema varsayÄ±lanÄ± olduÄŸu iÃ§in dokunulmaz.
+   (theme.css index.css'ten sonra yÃ¼klendiÄŸi iÃ§in bu deÄŸerler kazanÄ±r.) */
 :root[data-palette]:not([data-palette="indigo"]) {
   --card: color-mix(in oklab, var(--primary) 4%, rgba(255, 252, 247, 0.72));
   --popover: color-mix(in oklab, var(--primary) 4%, rgba(252, 250, 246, 0.92));
@@ -234,7 +234,7 @@
   --primary-bright: color-mix(in oklab, var(--chart-3) 88%, var(--primary));
 }
 
-/* ---------- Tipografi: daha büyük, daha sakin ---------- */
+/* ---------- Tipografi: daha bÃ¼yÃ¼k, daha sakin ---------- */
 html {
   background-color: var(--background);
   scroll-behavior: smooth;
@@ -261,10 +261,10 @@ h4 {
   font-weight: 640;
 }
 
-/* ---------- Arka plan: hareketle akan renkli şekiller ----------
-   Şekiller kendi kendine çok yavaş süzülür (aşağıdaki ambient-wander);
-   kaydırırken / yazarken ek bir itki alırlar. (AmbientField.tsx
-   transform'ları sürer, burada görünüm ve süzülme var.) */
+/* ---------- Arka plan: hareketle akan renkli ÅŸekiller ----------
+   Åžekiller kendi kendine Ã§ok yavaÅŸ sÃ¼zÃ¼lÃ¼r (aÅŸaÄŸÄ±daki ambient-wander);
+   kaydÄ±rÄ±rken / yazarken ek bir itki alÄ±rlar. (AmbientField.tsx
+   transform'larÄ± sÃ¼rer, burada gÃ¶rÃ¼nÃ¼m ve sÃ¼zÃ¼lme var.) */
 .ambient-field {
   position: fixed;
   inset: 0;
@@ -280,15 +280,15 @@ h4 {
   filter: blur(72px);
   will-change: transform, translate, rotate, scale;
   transform: translate3d(0, 0, 0);
-  /* Süzülme `translate` ile yapılır: ayrı bir özellik olduğu için
-     AmbientField'ın `transform` itkisiyle çakışmaz, ikisi üst üste biner. */
+  /* SÃ¼zÃ¼lme `translate` ile yapÄ±lÄ±r: ayrÄ± bir Ã¶zellik olduÄŸu iÃ§in
+     AmbientField'Ä±n `transform` itkisiyle Ã§akÄ±ÅŸmaz, ikisi Ã¼st Ã¼ste biner. */
   animation: ambient-wander 50s ease-in-out infinite;
 }
 
-/* Dört şekil farklı hız ve fazda: hareket tek bir koreografi gibi
-   görünmesin, sırayla nefes alsınlar. Genlik kendi boylarının ~%8'i
-   (masaüstünde ~65-80px) — hâlâ ağır çekim, ama bakınca
-   renklerin aktığı rahatça görülür. */
+/* DÃ¶rt ÅŸekil farklÄ± hÄ±z ve fazda: hareket tek bir koreografi gibi
+   gÃ¶rÃ¼nmesin, sÄ±rayla nefes alsÄ±nlar. Genlik kendi boylarÄ±nÄ±n ~%8'i
+   (masaÃ¼stÃ¼nde ~65-80px) â€” hÃ¢lÃ¢ aÄŸÄ±r Ã§ekim, ama bakÄ±nca
+   renklerin aktÄ±ÄŸÄ± rahatÃ§a gÃ¶rÃ¼lÃ¼r. */
 .ambient-blob--a {
   animation-duration: 48s;
 }
@@ -386,23 +386,23 @@ body::after {
 }
 
 /* ---------- Telefon: arka plan daha sakin ----------
-   Masaüstünde ~65-80px'lik süzülme hoş; telefonda aynı yüzdeler dev
-   şekillerle birleşince hareket gözle görülür şekilde hızlanıyordu.
-   Ayrıca şekillerin bir kısmı `vh` ile konumlandığı için adres çubuğu
-   açılıp kapanınca yerleri oynuyor, 90vw'lik dev dairelerde 72px blur
-   de kare düşürüp hareketi zıplak gösteriyordu. Burada: genlik yarıya
-   iner, döngü uzar, konumlar alanın yüzdesine çevrilir, blur küçülür. */
+   MasaÃ¼stÃ¼nde ~65-80px'lik sÃ¼zÃ¼lme hoÅŸ; telefonda aynÄ± yÃ¼zdeler dev
+   ÅŸekillerle birleÅŸince hareket gÃ¶zle gÃ¶rÃ¼lÃ¼r ÅŸekilde hÄ±zlanÄ±yordu.
+   AyrÄ±ca ÅŸekillerin bir kÄ±smÄ± `vh` ile konumlandÄ±ÄŸÄ± iÃ§in adres Ã§ubuÄŸu
+   aÃ§Ä±lÄ±p kapanÄ±nca yerleri oynuyor, 90vw'lik dev dairelerde 72px blur
+   de kare dÃ¼ÅŸÃ¼rÃ¼p hareketi zÄ±plak gÃ¶steriyordu. Burada: genlik yarÄ±ya
+   iner, dÃ¶ngÃ¼ uzar, konumlar alanÄ±n yÃ¼zdesine Ã§evrilir, blur kÃ¼Ã§Ã¼lÃ¼r. */
 @media (max-width: 640px) {
   .ambient-blob {
     filter: blur(52px);
     animation-name: ambient-wander-mobile;
   }
 
-  /* Telefonda içerik neredeyse tam genişlikte cam panellerle kaplı; şekiller
-     küçük kalınca panellerin ardında kaybolup ekranda tek bir leke
-     bırakıyordu. Burada şekiller büyütülüp köşelere yayılır: yarı saydam
-     paneller renk alır, ekranın her bölgesinde bir ton görünür. Dikey
-     kaydırmalar da `vw` ile yapılır (adres çubuğu oynayınca yer değişmez). */
+  /* Telefonda iÃ§erik neredeyse tam geniÅŸlikte cam panellerle kaplÄ±; ÅŸekiller
+     kÃ¼Ã§Ã¼k kalÄ±nca panellerin ardÄ±nda kaybolup ekranda tek bir leke
+     bÄ±rakÄ±yordu. Burada ÅŸekiller bÃ¼yÃ¼tÃ¼lÃ¼p kÃ¶ÅŸelere yayÄ±lÄ±r: yarÄ± saydam
+     paneller renk alÄ±r, ekranÄ±n her bÃ¶lgesinde bir ton gÃ¶rÃ¼nÃ¼r. Dikey
+     kaydÄ±rmalar da `vw` ile yapÄ±lÄ±r (adres Ã§ubuÄŸu oynayÄ±nca yer deÄŸiÅŸmez). */
   .ambient-blob--a {
     width: 115vw;
     height: 115vw;
@@ -436,7 +436,7 @@ body::after {
   }
 }
 
-/* Telefon sürümü: aynı koreografi, yarı genlik. */
+/* Telefon sÃ¼rÃ¼mÃ¼: aynÄ± koreografi, yarÄ± genlik. */
 @keyframes ambient-wander-mobile {
   0%,
   100% {
@@ -471,9 +471,9 @@ body::after {
   }
 }
 
-/* ---------- Tipografi ölçeği: minik yazılar büyütülür ----------
-   Arayüzün "yoğun/korkutucu" hissinin ana nedeni 9-11px etiketlerdi;
-   hepsi bir kademe büyütülüp satır aralığı ferahlatılır. */
+/* ---------- Tipografi Ã¶lÃ§eÄŸi: minik yazÄ±lar bÃ¼yÃ¼tÃ¼lÃ¼r ----------
+   ArayÃ¼zÃ¼n "yoÄŸun/korkutucu" hissinin ana nedeni 9-11px etiketlerdi;
+   hepsi bir kademe bÃ¼yÃ¼tÃ¼lÃ¼p satÄ±r aralÄ±ÄŸÄ± ferahlatÄ±lÄ±r. */
 .text-\[9px\] {
   font-size: 11px;
   line-height: 1.35;
@@ -514,17 +514,17 @@ body::after {
   line-height: 1.5;
 }
 
-/* ---------- Cam yüzeyler ----------
-   Blur yalnızca büyük, tek katmanlı yüzeylerde kalır. Küçük kart/rozetler
-   de aynı blur'u alınca her biri ayrı kompozisyon katmanı oluyor; üstelik
-   panel içindeki yüzeyler aynı bölgeyi ikinci kez bulanıklaştırıyordu
-   (yalnız `bg-surface` 151 yerde geçiyor). Küçük yüzeyler yarı saydam
-   zeminini korur, bulanıklığı arkasındaki panel zaten sağlar. */
+/* ---------- Cam yÃ¼zeyler ----------
+   Blur yalnÄ±zca bÃ¼yÃ¼k, tek katmanlÄ± yÃ¼zeylerde kalÄ±r. KÃ¼Ã§Ã¼k kart/rozetler
+   de aynÄ± blur'u alÄ±nca her biri ayrÄ± kompozisyon katmanÄ± oluyor; Ã¼stelik
+   panel iÃ§indeki yÃ¼zeyler aynÄ± bÃ¶lgeyi ikinci kez bulanÄ±klaÅŸtÄ±rÄ±yordu
+   (yalnÄ±z `bg-surface` 151 yerde geÃ§iyor). KÃ¼Ã§Ã¼k yÃ¼zeyler yarÄ± saydam
+   zeminini korur, bulanÄ±klÄ±ÄŸÄ± arkasÄ±ndaki panel zaten saÄŸlar. */
 .panel,
 [data-slot="dialog-content"],
 [data-slot="popover-content"] {
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%);
-  backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+  -webkit-backdrop-filter: blur(calc(var(--glass-blur) * var(--glass-blur-mult, 1))) saturate(160%);
+  backdrop-filter: blur(calc(var(--glass-blur) * var(--glass-blur-mult, 1))) saturate(160%);
 }
 
 .panel,
@@ -537,11 +537,11 @@ body::after {
 }
 
 header {
-  -webkit-backdrop-filter: blur(22px) saturate(170%);
-  backdrop-filter: blur(22px) saturate(170%);
+  -webkit-backdrop-filter: blur(calc(22px * var(--glass-blur-mult, 1))) saturate(170%);
+  backdrop-filter: blur(calc(22px * var(--glass-blur-mult, 1))) saturate(170%);
 }
 
-/* Ortak sayfa başlığı: tipografi ölçeği utility'lerden bağımsız kalsın. */
+/* Ortak sayfa baÅŸlÄ±ÄŸÄ±: tipografi Ã¶lÃ§eÄŸi utility'lerden baÄŸÄ±msÄ±z kalsÄ±n. */
 .page-header h1 {
   font-size: clamp(24px, 1.15rem + 0.7vw, 30px);
   line-height: 1.15;
@@ -553,28 +553,32 @@ header {
   max-width: 46ch;
 }
 
-/* Pop-up ve açılır paneller: dev balon köşe yerine kartlarla uyumlu yarıçap. */
+/* Pop-up ve aÃ§Ä±lÄ±r paneller: dev balon kÃ¶ÅŸe yerine kartlarla uyumlu yarÄ±Ã§ap. */
 [data-slot="dialog-content"],
 [data-slot="popover-content"] {
   border-radius: 1.5rem;
 }
 
-/* İç sayfalardaki eski kart blokları da aynı cam diline bağlanır. */
+/* Ä°Ã§ sayfalardaki eski kart bloklarÄ± da aynÄ± cam diline baÄŸlanÄ±r.
+   Kartlar yarÄ± saydam kalÄ±r ve arkasÄ±nÄ± yumuÅŸakÃ§a bulanÄ±klaÅŸtÄ±rÄ±r:
+   zemin deÄŸiÅŸse bile cam etkisi gÃ¶rÃ¼nÃ¼r. */
 .rounded-xl.bg-surface,
 .rounded-2xl.bg-surface,
 .rounded-xl.bg-card,
 .rounded-2xl.bg-card {
   border-radius: 1.5rem;
   box-shadow: var(--glass-highlight), var(--shadow-soft);
+  -webkit-backdrop-filter: blur(calc(var(--glass-blur) * 0.7 * var(--glass-blur-mult, 1))) saturate(160%);
+  backdrop-filter: blur(calc(var(--glass-blur) * 0.7 * var(--glass-blur-mult, 1))) saturate(160%);
 }
 
-/* Eski sınıf adları yeni dile bağlanır (bileşenler tek tek değişmesin). */
+/* Eski sÄ±nÄ±f adlarÄ± yeni dile baÄŸlanÄ±r (bileÅŸenler tek tek deÄŸiÅŸmesin). */
 .glass-panel {
   background: var(--card);
   border: 1px solid var(--hairline);
   border-radius: 2rem;
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(165%);
-  backdrop-filter: blur(var(--glass-blur)) saturate(165%);
+  -webkit-backdrop-filter: blur(calc(var(--glass-blur) * var(--glass-blur-mult, 1))) saturate(165%);
+  backdrop-filter: blur(calc(var(--glass-blur) * var(--glass-blur-mult, 1))) saturate(165%);
   box-shadow: var(--glass-highlight), var(--shadow-float);
 }
 
@@ -589,7 +593,7 @@ header {
     background-color 0.3s ease;
 }
 
-/* Ana panel: büyük, yumuşak, yüzen kart. */
+/* Ana panel: bÃ¼yÃ¼k, yumuÅŸak, yÃ¼zen kart. */
 .panel {
   background: var(--card);
   border: 1px solid var(--hairline);
@@ -597,7 +601,7 @@ header {
   box-shadow: var(--glass-highlight), var(--shadow-float);
 }
 
-/* Küçük kart / liste satırı. */
+/* KÃ¼Ã§Ã¼k kart / liste satÄ±rÄ±. */
 .tile {
   background: var(--surface);
   border: 1px solid var(--hairline);
@@ -646,7 +650,7 @@ header {
   transform: scale(0.965);
 }
 
-/* ---------- Yeni kabuk: sol cam ray + üst şerit ---------- */
+/* ---------- Yeni kabuk: sol cam ray + Ã¼st ÅŸerit ---------- */
 .app-shell {
   min-height: 100svh;
   display: flex;
@@ -668,8 +672,8 @@ header {
   background: var(--card);
   border: 1px solid var(--hairline);
   box-shadow: var(--glass-highlight), var(--shadow-float);
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(170%);
-  backdrop-filter: blur(var(--glass-blur)) saturate(170%);
+  -webkit-backdrop-filter: blur(calc(var(--glass-blur) * var(--glass-blur-mult, 1))) saturate(170%);
+  backdrop-filter: blur(calc(var(--glass-blur) * var(--glass-blur-mult, 1))) saturate(170%);
   z-index: 30;
   flex: 0 0 auto;
   max-height: calc(100svh - 3rem);
@@ -687,7 +691,7 @@ header {
   }
 }
 
-/* Dar masaüstü / zoom: ray daralır, içerik ekrandan taşmaz. */
+/* Dar masaÃ¼stÃ¼ / zoom: ray daralÄ±r, iÃ§erik ekrandan taÅŸmaz. */
 @media (min-width: 1024px) and (max-width: 1280px) {
   .rail {
     width: 4.5rem;
@@ -709,7 +713,7 @@ header {
   }
 }
 
-/* Kısa ekran / yüksek zoom: etiketler susar, ray ikon şeridine dönüşür. */
+/* KÄ±sa ekran / yÃ¼ksek zoom: etiketler susar, ray ikon ÅŸeridine dÃ¶nÃ¼ÅŸÃ¼r. */
 @media (min-width: 1024px) and (max-height: 860px) {
   .rail {
     gap: 0.15rem;
@@ -744,6 +748,19 @@ header {
   );
   color: var(--primary-foreground);
   box-shadow: 0 12px 26px -14px var(--primary);
+}
+
+/* Uygulama iÅŸareti artÄ±k hazÄ±r bir gÃ¶rsel: kutu kendi gradyanÄ±nÄ± bÄ±rakÄ±r,
+   yalnÄ±zca yerleÅŸim ve hafif gÃ¶lge kalÄ±r. */
+.rail-brand.rail-brand-mark {
+  background: none;
+  box-shadow: none;
+  border-radius: 0;
+  padding: 0;
+}
+
+.rail-brand.rail-brand-mark img {
+  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.28));
 }
 
 .rail-item {
@@ -804,8 +821,8 @@ header {
   padding: 0.85rem 1rem;
   background: color-mix(in oklab, var(--background) 74%, transparent);
   border-bottom: 1px solid var(--hairline);
-  -webkit-backdrop-filter: blur(18px) saturate(160%);
-  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(calc(18px * var(--glass-blur-mult, 1))) saturate(160%);
+  backdrop-filter: blur(calc(18px * var(--glass-blur-mult, 1))) saturate(160%);
 }
 
 @media (min-width: 1024px) {
@@ -814,7 +831,7 @@ header {
   }
 }
 
-/* Mobil alt gezinme: yüzen cam kapsül */
+/* Mobil alt gezinme: yÃ¼zen cam kapsÃ¼l */
 .tabbar {
   position: fixed;
   left: 50%;
@@ -829,8 +846,8 @@ header {
   background: var(--card);
   border: 1px solid var(--hairline);
   box-shadow: var(--glass-highlight), var(--shadow-float);
-  -webkit-backdrop-filter: blur(20px) saturate(165%);
-  backdrop-filter: blur(20px) saturate(165%);
+  -webkit-backdrop-filter: blur(calc(20px * var(--glass-blur-mult, 1))) saturate(165%);
+  backdrop-filter: blur(calc(20px * var(--glass-blur-mult, 1))) saturate(165%);
   max-width: calc(100vw - 1.5rem);
   overflow-x: auto;
   scrollbar-width: none;
@@ -874,7 +891,7 @@ header {
   box-shadow: 0 10px 24px -14px var(--primary);
 }
 
-/* ---------- Küçük parçalar ---------- */
+/* ---------- KÃ¼Ã§Ã¼k parÃ§alar ---------- */
 .chip {
   display: inline-flex;
   align-items: center;
@@ -998,7 +1015,7 @@ header {
   background: linear-gradient(90deg, var(--hairline), transparent);
 }
 
-/* Büyük yuvarlak ilerleme halkası */
+/* BÃ¼yÃ¼k yuvarlak ilerleme halkasÄ± */
 .ring-wrap {
   position: relative;
   display: grid;
@@ -1017,7 +1034,7 @@ header {
   transition: stroke-dashoffset 0.9s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* ---------- Giriş vitrini ---------- */
+/* ---------- GiriÅŸ vitrini ---------- */
 .login-stage {
   position: relative;
   overflow: hidden;
@@ -1147,7 +1164,7 @@ header {
   transform: translateX(130%);
 }
 
-/* Cam üstünde ince ışık kenarı */
+/* Cam Ã¼stÃ¼nde ince Ä±ÅŸÄ±k kenarÄ± */
 .glow-edge {
   position: relative;
 }
@@ -1173,7 +1190,7 @@ header {
   pointer-events: none;
 }
 
-/* Odak halkası */
+/* Odak halkasÄ± */
 :focus-visible {
   outline: none;
   box-shadow:
@@ -1207,10 +1224,10 @@ header {
   background-clip: content-box;
 }
 
-/* ---------- Dijital saat ("Dijital" görünümü) ---------- */
-/* Kart yok, arka plan yok: rakamlar doğrudan sayfanın zemininde.
-   Analog kadran gibi davranır: üstten/alttan boşluk bırakıp ekranın
-   büyük kısmını kaplar. */
+/* ---------- Dijital saat ("Dijital" gÃ¶rÃ¼nÃ¼mÃ¼) ---------- */
+/* Kart yok, arka plan yok: rakamlar doÄŸrudan sayfanÄ±n zemininde.
+   Analog kadran gibi davranÄ±r: Ã¼stten/alttan boÅŸluk bÄ±rakÄ±p ekranÄ±n
+   bÃ¼yÃ¼k kÄ±smÄ±nÄ± kaplar. */
 .digital-clock {
   display: flex;
   flex-direction: column;
@@ -1222,8 +1239,8 @@ header {
 }
 
 .digital-digits {
-  /* Hem genişliğe hem yüksekliğe göre büyür: blok ekranı dolduracak
-     kadar uzun olduğunda rakamlar da boşlukta kaybolmaz. */
+  /* Hem geniÅŸliÄŸe hem yÃ¼ksekliÄŸe gÃ¶re bÃ¼yÃ¼r: blok ekranÄ± dolduracak
+     kadar uzun olduÄŸunda rakamlar da boÅŸlukta kaybolmaz. */
   font-size: clamp(4rem, min(17vw, 22vh), 13rem);
   line-height: 0.86;
   font-weight: 320;
@@ -1250,8 +1267,8 @@ header {
 }
 
 .digital-seconds {
-  /* Dakikaya çok yaklaşınca rakamlar birbirine değiyordu: saniye
-     bir tık sağa kayar. */
+  /* Dakikaya Ã§ok yaklaÅŸÄ±nca rakamlar birbirine deÄŸiyordu: saniye
+     bir tÄ±k saÄŸa kayar. */
   margin-left: clamp(0.4rem, 1vw, 0.85rem);
   font-size: clamp(0.95rem, 2.4vw, 1.45rem);
   font-weight: 600;
@@ -1261,8 +1278,8 @@ header {
   padding-bottom: clamp(0.65rem, 2.2vw, 1.5rem);
 }
 
-/* Sade modda saat tek başına ana içerik: telefonda rakamlar ekranı
-   dolduracak kadar büyür (normal görünümdeki 17vw küçük kalıyordu). */
+/* Sade modda saat tek baÅŸÄ±na ana iÃ§erik: telefonda rakamlar ekranÄ±
+   dolduracak kadar bÃ¼yÃ¼r (normal gÃ¶rÃ¼nÃ¼mdeki 17vw kÃ¼Ã§Ã¼k kalÄ±yordu). */
 @media (max-width: 640px) {
   .simple-clock .digital-clock {
     margin-block: clamp(0.5rem, 2vh, 1.25rem);
@@ -1306,14 +1323,14 @@ header {
   .animate-breathe {
     animation: none;
   }
-  /* Arka plandaki renk süzülmesi bilerek açık kalır: uygulamanın görsel
-     kimliği bu. "Hareketi azalt" tercihinde yalnızca tempo düşer. */
+  /* Arka plandaki renk sÃ¼zÃ¼lmesi bilerek aÃ§Ä±k kalÄ±r: uygulamanÄ±n gÃ¶rsel
+     kimliÄŸi bu. "Hareketi azalt" tercihinde yalnÄ±zca tempo dÃ¼ÅŸer. */
   .ambient-blob {
     animation-duration: 64s;
   }
 }
 
-/* ---------- Açılış iskeleti ---------- */
+/* ---------- AÃ§Ä±lÄ±ÅŸ iskeleti ---------- */
 .boot-screen {
   min-height: 100svh;
   display: grid;
@@ -1341,7 +1358,7 @@ header {
   }
 }
 
-/* Elle sıralama: sürüklenen satırın imleci takip eden yarı şeffaf kopyası. */
+/* Elle sÄ±ralama: sÃ¼rÃ¼klenen satÄ±rÄ±n imleci takip eden yarÄ± ÅŸeffaf kopyasÄ±. */
 .sortable-drag-ghost {
   position: fixed;
   top: 0;
@@ -1350,8 +1367,8 @@ header {
   pointer-events: none;
   border-radius: 0.75rem;
   background: var(--surface-hover);
-  -webkit-backdrop-filter: blur(calc(var(--glass-blur) * 0.55));
-  backdrop-filter: blur(calc(var(--glass-blur) * 0.55));
+  -webkit-backdrop-filter: blur(calc(var(--glass-blur) * 0.55 * var(--glass-blur-mult, 1)));
+  backdrop-filter: blur(calc(var(--glass-blur) * 0.55 * var(--glass-blur-mult, 1)));
   box-shadow:
     var(--shadow-lift),
     0 0 0 1px var(--hairline);
@@ -1371,3 +1388,6 @@ header {
     opacity: 0;
   }
 }
+
+
+

@@ -1,4 +1,4 @@
-@import "tailwindcss";
+﻿@import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/geist";
@@ -37,7 +37,7 @@ body {
   min-height: 100svh;
 }
 
-/* Scrollbar'lar pencere temasıyla aynı renkte */
+/* Scrollbar'lar pencere temasÄ±yla aynÄ± renkte */
 html {
   scrollbar-width: thin;
   scrollbar-color: var(--scrollbar-thumb) transparent;
@@ -262,9 +262,9 @@ html {
 }
 
 /* ---------------------------------------------------------------
-   Tema paketleri (4.3): palet + yüksek kontrast + renk körü modu.
-   Palet yalnızca vurgu ve yüzey renklerini değiştirir; okunabilirlik
-   için metin renkleri korunur.
+   Tema paketleri (4.3): palet + yÃ¼ksek kontrast + renk kÃ¶rÃ¼ modu.
+   Palet yalnÄ±zca vurgu ve yÃ¼zey renklerini deÄŸiÅŸtirir; okunabilirlik
+   iÃ§in metin renkleri korunur.
    --------------------------------------------------------------- */
 
 :root[data-palette="forest"] {
@@ -372,7 +372,7 @@ html {
   --sidebar-border: #4b2742;
 }
 
-/* Yüksek kontrast: kenarlık ve ikincil metin belirginleşir. */
+/* YÃ¼ksek kontrast: kenarlÄ±k ve ikincil metin belirginleÅŸir. */
 :root[data-contrast="high"] {
   --border: #111111;
   --input: #111111;
@@ -390,7 +390,7 @@ html {
   --muted-foreground: #e8e8f2;
 }
 
-/* Renk körü modu: kırmızı/yeşil yerine mavi-turuncu-mor ayrımı. */
+/* Renk kÃ¶rÃ¼ modu: kÄ±rmÄ±zÄ±/yeÅŸil yerine mavi-turuncu-mor ayrÄ±mÄ±. */
 :root[data-colorblind="1"] {
   --danger: #c2410c;
   --success: #1d4ed8;
@@ -412,7 +412,7 @@ html {
   --chart-5: #facc15;
 }
 
-/* Odak tam ekran: üst gezinme gizlenir, yalnızca görev + sayaç kalır. */
+/* Odak tam ekran: Ã¼st gezinme gizlenir, yalnÄ±zca gÃ¶rev + sayaÃ§ kalÄ±r. */
 body.focus-full header {
   display: none;
 }
@@ -421,12 +421,12 @@ body.focus-full main {
 }
 
 /* ================================================================
-   LİKİT CAM TEMA — krem beyaz / yumuşak koyu
-   Aşağıdaki blok yukarıdaki düz temayı bilinçli olarak ezer:
-   yarı saydam yüzeyler, katmanlı gölgeler, yumuşak hareket.
+   LÄ°KÄ°T CAM TEMA â€” krem beyaz / yumuÅŸak koyu
+   AÅŸaÄŸÄ±daki blok yukarÄ±daki dÃ¼z temayÄ± bilinÃ§li olarak ezer:
+   yarÄ± saydam yÃ¼zeyler, katmanlÄ± gÃ¶lgeler, yumuÅŸak hareket.
    ================================================================ */
 
-/* ---------- Açık tema: sütlü krem ---------- */
+/* ---------- AÃ§Ä±k tema: sÃ¼tlÃ¼ krem ---------- */
 :root {
   --background: #f6f1e9;
   --background-veil: linear-gradient(
@@ -494,7 +494,7 @@ body.focus-full main {
     0 8px 20px -10px rgba(58, 47, 38, 0.14);
 }
 
-/* ---------- Koyu tema: sıcak grafit, göz yormayan ---------- */
+/* ---------- Koyu tema: sÄ±cak grafit, gÃ¶z yormayan ---------- */
 .dark {
   --background: #1d1a27;
   --background-veil: linear-gradient(
@@ -561,7 +561,7 @@ body.focus-full main {
     0 10px 24px -12px rgba(0, 0, 0, 0.5);
 }
 
-/* ---------- Paletler cam temaya uyarlanır ---------- */
+/* ---------- Paletler cam temaya uyarlanÄ±r ---------- */
 :root[data-palette="forest"] {
   --primary: #2f7d55;
   --primary-hover: #3a9365;
@@ -645,9 +645,9 @@ body.focus-full main {
   --sidebar-primary: #f28bbf;
 }
 
-/* ---------- Zemin: camın altında yaşayan ışık ---------- */
-/* Zemin rengi html'e taşınır: böylece body'deki ışık lekeleri
-   sayfanın arkasında gerçekten görünür. */
+/* ---------- Zemin: camÄ±n altÄ±nda yaÅŸayan Ä±ÅŸÄ±k ---------- */
+/* Zemin rengi html'e taÅŸÄ±nÄ±r: bÃ¶ylece body'deki Ä±ÅŸÄ±k lekeleri
+   sayfanÄ±n arkasÄ±nda gerÃ§ekten gÃ¶rÃ¼nÃ¼r. */
 html {
   background-color: var(--background);
 }
@@ -697,29 +697,36 @@ html {
   scroll-behavior: smooth;
 }
 
-/* ---------- Cam yüzeyler ----------
-   Küçük yüzeyler (`bg-surface` / `bg-card`) bilerek blur almıyor: sayfada
-   151 yerde geçiyorlar ve her biri ayrı bir blur katmanı olunca kaydırma
-   takılıyordu. Bulanıklığı arkalarındaki panel sağlar. */
+/* ---------- Cam yÃ¼zeyler ----------
+   KÃ¼Ã§Ã¼k yÃ¼zeyler (`bg-surface` / `bg-card`) bilerek blur almÄ±yor: sayfada
+   151 yerde geÃ§iyorlar ve her biri ayrÄ± bir blur katmanÄ± olunca kaydÄ±rma
+   takÄ±lÄ±yordu. BulanÄ±klÄ±ÄŸÄ± arkalarÄ±ndaki panel saÄŸlar. */
+:root {
+  /* VarsayÄ±lan %20 ÅŸeffaflÄ±k (ayardan deÄŸiÅŸtirilebilir). */
+  --glass-blur-mult: 0.08;
+  --glass-fill: 0.18;
+}
+
 [data-slot="card"],
 [data-slot="dialog-content"],
 [data-slot="popover-content"] {
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(165%);
-  backdrop-filter: blur(var(--glass-blur)) saturate(165%);
+  -webkit-backdrop-filter: blur(calc(var(--glass-blur) * var(--glass-blur-mult, 1))) saturate(165%);
+  backdrop-filter: blur(calc(var(--glass-blur) * var(--glass-blur-mult, 1))) saturate(165%);
   box-shadow: var(--glass-highlight), var(--shadow-soft);
+  background-color: var(--card);
 }
 
 header {
-  -webkit-backdrop-filter: blur(26px) saturate(180%);
-  backdrop-filter: blur(26px) saturate(180%);
+  -webkit-backdrop-filter: blur(calc(26px * var(--glass-blur-mult, 1))) saturate(180%);
+  backdrop-filter: blur(calc(26px * var(--glass-blur-mult, 1))) saturate(180%);
 }
 
 .glass-panel {
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: var(--radius-xl);
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(165%);
-  backdrop-filter: blur(var(--glass-blur)) saturate(165%);
+  -webkit-backdrop-filter: blur(calc(var(--glass-blur) * var(--glass-blur-mult, 1))) saturate(165%);
+  backdrop-filter: blur(calc(var(--glass-blur) * var(--glass-blur-mult, 1))) saturate(165%);
   box-shadow: var(--glass-highlight), var(--shadow-float);
 }
 
@@ -904,7 +911,7 @@ header {
   }
 }
 
-/* ---------- İskelet yükleyici (ilk açılış) ---------- */
+/* ---------- Ä°skelet yÃ¼kleyici (ilk aÃ§Ä±lÄ±ÅŸ) ---------- */
 .boot-screen {
   min-height: 100svh;
   display: grid;
@@ -931,3 +938,4 @@ header {
     transform: rotate(360deg);
   }
 }
+

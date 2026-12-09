@@ -36,6 +36,18 @@ export async function getOrCreateSettings(
   return MentorSettings.create({ userId });
 }
 
+export interface AppearancePatch {
+  theme?: "light" | "dark";
+  palette?: "indigo" | "forest" | "ocean" | "sand" | "berry" | "custom";
+  glassOpacity?: number;
+  customTheme?: {
+    primary: string;
+    background: string;
+    surface: string;
+    accent: string;
+  } | null;
+}
+
 export interface SettingsPatch {
   enabled?: boolean;
   timezone?: string;
@@ -51,6 +63,37 @@ export interface SettingsPatch {
   aiEnabled?: boolean;
   restUntil?: number | null;
   restReason?: string | null;
+  appearance?: AppearancePatch | null;
+}
+
+function sanitizeAppearance(settings: IMentorSettings) {
+  const a = settings.appearance as any;
+  if (!a) return null;
+  const out: AppearancePatch = {};
+  if (a.theme === "light" || a.theme === "dark") out.theme = a.theme;
+  if (["indigo", "forest", "ocean", "sand", "berry", "custom"].includes(a.palette)) {
+    out.palette = a.palette;
+  }
+  if (typeof a.glassOpacity === "number" && Number.isFinite(a.glassOpacity)) {
+    out.glassOpacity = Math.min(100, Math.max(20, Math.round(a.glassOpacity)));
+  }
+  if (a.customTheme && typeof a.customTheme === "object") {
+    const ct = a.customTheme;
+    const hex = (v: unknown) =>
+      typeof v === "string" && /^#[0-9a-fA-F]{6}$/.test(v) ? v : null;
+    const primary = hex(ct.primary);
+    const background = hex(ct.background);
+    const surface = hex(ct.surface);
+    const accent = hex(ct.accent);
+    if (primary && background && surface && accent) {
+      out.customTheme = { primary, background, surface, accent };
+    } else {
+      out.customTheme = null;
+    }
+  } else if (a.customTheme === null) {
+    out.customTheme = null;
+  }
+  return Object.keys(out).length ? out : null;
 }
 
 export function sanitizeSettings(settings: IMentorSettings) {
@@ -69,6 +112,7 @@ export function sanitizeSettings(settings: IMentorSettings) {
     aiEnabled: settings.aiEnabled,
     restUntil: settings.restUntil ?? null,
     restReason: settings.restReason ?? null,
+    appearance: sanitizeAppearance(settings),
   };
 }
 

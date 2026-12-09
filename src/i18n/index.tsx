@@ -5,13 +5,17 @@ import {
   useEffect,
   useState,
 } from "react";
+import { SOURCE_STRINGS } from "./strings";
+import { installDomTranslator } from "./domTranslate";
 
 /**
- * Hafif i18n katmanı (Plan 3 — 4.3).
+ * i18n katmanı.
  *
- * Sözlük yalnızca uygulama kabuğunu (gezinme, selamlama, ortak düğmeler,
- * ayar başlıkları) kapsar; eksik anahtar Türkçeye düşer. Böylece yeni metin
- * eklerken uygulama bozulmaz, çeviri kademeli tamamlanabilir.
+ * İki kaynak birlikte çalışır:
+ *  - anahtarlı sözlük (nav.*, settings.*): kısa kabuk etiketleri,
+ *  - strings.ts: Türkçe metnin kendisini anahtar kabul eden ekran sözlüğü.
+ * Eksik çeviri her zaman Türkçe metne düşer, uygulama bozulmaz.
+ * t("toplam {0} görev", 4) ile yer tutucular doldurulur.
  */
 
 export type Lang = "tr" | "az" | "en";
@@ -36,7 +40,9 @@ const tr = {
   "greeting.evening": "İyi akşamlar",
   "settings.language": "Dil",
   "settings.languageHint":
-    "Gezinme ve ortak etiketler çevrilir; bazı ekranlar şimdilik yalnızca Türkçe.",
+    "Bütün ekranlar seçilen dile geçer; seçim bu cihazda saklanır.",
+  "stats.description":
+    "Bugünün özeti ve son {days} günün eğilimi. Grafiklere değil, tek bakışta anlaşılan sayılara odaklan.",
   "settings.appearance": "Görünüm",
   "settings.palette": "Renk paketi",
   "settings.contrast": "Yüksek kontrast",
@@ -58,6 +64,12 @@ const tr = {
 
 type Key = keyof typeof tr;
 
+/** Anahtarlı sözlükte olmayan metinler için kaynak (Türkçe) sözlüğü. */
+function translate(lang: Lang, key: string): string | undefined {
+  const dict = DICTS[lang] as Record<string, string>;
+  return dict[key] ?? SOURCE_STRINGS[lang][key];
+}
+
 const az: Partial<Record<Key, string>> = {
   "nav.today": "Bu gün",
   "nav.mentor": "Mentor",
@@ -76,7 +88,9 @@ const az: Partial<Record<Key, string>> = {
   "greeting.evening": "Axşamın xeyir",
   "settings.language": "Dil",
   "settings.languageHint":
-    "Naviqasiya və ümumi etiketlər tərcümə olunur; bəzi ekranlar hələlik yalnız türkcədir.",
+    "Bütün ekranlar seçilmiş dilə keçir; seçim bu cihazda saxlanılır.",
+  "stats.description":
+    "Bugünkü xülasə və son {days} günün tendensiyası. Qrafiklərə deyil, bir baxışda anlaşılan rəqəmlərə fokuslan.",
   "settings.appearance": "Görünüş",
   "settings.palette": "Rəng paketi",
   "settings.contrast": "Yüksək kontrast",
@@ -114,7 +128,9 @@ const en: Partial<Record<Key, string>> = {
   "greeting.evening": "Good evening",
   "settings.language": "Language",
   "settings.languageHint":
-    "Navigation and common labels are translated; some screens are still Turkish only.",
+    "Every screen switches to the selected language; the choice is saved on this device.",
+  "stats.description":
+    "Today's summary and the trend of the last {days} days. Skip the charts; focus on numbers you grasp at a glance.",
   "settings.appearance": "Appearance",
   "settings.palette": "Color pack",
   "settings.contrast": "High contrast",
@@ -160,7 +176,7 @@ function detectLang(): Lang {
 interface I18nContextValue {
   lang: Lang;
   setLang: (lang: Lang) => void;
-  t: (key: Key) => string;
+  t: (key: string, ...args: (string | number)[]) => string;
   locale: string;
 }
 
@@ -174,10 +190,21 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
     localStorage.setItem(STORAGE_KEY, lang);
   }, [lang]);
 
+  /* Sözlükte karşılığı olan bütün ekran metinleri (bileşenlere tek tek
+     dokunmadan) seçili dile çevrilir. */
+  useEffect(() => installDomTranslator(lang), [lang]);
+
   const setLang = useCallback((next: Lang) => setLangState(next), []);
 
   const t = useCallback(
-    (key: Key) => DICTS[lang][key] ?? tr[key] ?? key,
+    (key: string, ...args: (string | number)[]) => {
+      const raw = translate(lang, key) ?? tr[key as Key] ?? key;
+      if (args.length === 0) return raw;
+      return raw.replace(/\{(\d+)\}/g, (match, index: string) => {
+        const value = args[Number(index)];
+        return value === undefined ? match : String(value);
+      });
+    },
     [lang],
   );
 

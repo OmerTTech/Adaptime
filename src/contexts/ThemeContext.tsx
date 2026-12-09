@@ -144,6 +144,8 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   }, [theme, palette, contrast, colorblind, customTheme]);
 
   // Cam (liquid) şeffaflık: 20-100. 100 = varsayılan görünüm.
+  // Bu effect yüzey renklerinin tek sahibi: custom-theme effect'i bu 4 değişkeni
+  // bilerek atlar; böylece mount sırası yüzünden varsayılan değer ezilmez.
   useEffect(() => {
     const root = document.documentElement;
     const v = Math.min(100, Math.max(20, glassOpacity));
@@ -156,37 +158,53 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     root.style.setProperty("--glass-fill", fill);
     localStorage.setItem(GLASS_OPACITY_KEY, String(v));
 
-    // bg-surface/bg-card/bg-popover/bg-sidebar Tailwind sınıfları --surface/--card
-    // değişkenlerini kullandığı için, saydamlığı bu değişkenler üzerinden de uygula.
-    // Önce eski override'ları temizle ki gerçek (tema/palet) değerleri okuyabilelim.
     const SURFACE_VARS = ["--surface", "--card", "--popover", "--sidebar"] as const;
-    for (const name of SURFACE_VARS) root.style.removeProperty(name);
+    const baseMap: Partial<Record<(typeof SURFACE_VARS)[number], string>> = {};
 
-    if (v >= 100) return;
-
-    const cs = getComputedStyle(root);
-    for (const name of SURFACE_VARS) {
-      const base = cs.getPropertyValue(name).trim();
-      if (!base) continue;
-      root.style.setProperty(
-        name,
-        `color-mix(in srgb, ${base} ${Math.round(Number(fill) * 100)}%, transparent)`,
-      );
+    if (palette === "custom" && customTheme) {
+      const vars = customThemeVars(customTheme);
+      for (const name of SURFACE_VARS) baseMap[name] = vars[name];
+    } else {
+      // Önce olası inline override'ları temizle ki gerçek (tema/palet) değeri okuyalım.
+      for (const name of SURFACE_VARS) root.style.removeProperty(name);
+      const cs = getComputedStyle(root);
+      for (const name of SURFACE_VARS) baseMap[name] = cs.getPropertyValue(name).trim();
     }
-  }, [glassOpacity, theme, palette, contrast, colorblind]);
+
+    for (const name of SURFACE_VARS) {
+      const base = baseMap[name];
+      if (!base) continue;
+      if (v >= 100) {
+        // %100: custom modda baz rengi geri yaz, değilse stylesheet'e bırak.
+        if (palette === "custom" && customTheme) root.style.setProperty(name, base);
+        else root.style.removeProperty(name);
+      } else {
+        root.style.setProperty(
+          name,
+          `color-mix(in srgb, ${base} ${Math.round(Number(fill) * 100)}%, transparent)`,
+        );
+      }
+    }
+  }, [glassOpacity, theme, palette, contrast, colorblind, customTheme]);
 
   /* Özel tema satır içi değişken olarak yazılır: iki CSS dosyasındaki
      palet bloklarını da geçersiz kılar, böylece tema bütün uygulamada
-     tutarlı kalır. Palet "custom" değilken satır içi değerler silinir. */
+     tutarlı kalır. Palet "custom" değilken satır içi değerler silinir.
+     NOT: --surface/--card/--popover/--sidebar cam-opacity effect'inde yönetilir. */
   useEffect(() => {
     const root = document.documentElement;
+    const SURFACE_VARS = new Set(["--surface", "--card", "--popover", "--sidebar"]);
     if (palette === "custom" && customTheme) {
       const vars = customThemeVars(customTheme);
       for (const [key, value] of Object.entries(vars)) {
+        if (SURFACE_VARS.has(key)) continue;
         root.style.setProperty(key, value);
       }
     } else {
-      for (const key of CUSTOM_VAR_KEYS) root.style.removeProperty(key);
+      for (const key of CUSTOM_VAR_KEYS) {
+        if (SURFACE_VARS.has(key)) continue;
+        root.style.removeProperty(key);
+      }
     }
   }, [palette, customTheme]);
 
